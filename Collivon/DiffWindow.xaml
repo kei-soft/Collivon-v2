@@ -1,0 +1,34 @@
+<Window x:Class="Collivon.DiffWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:diff="clr-namespace:DiffPlex.Wpf.Controls;assembly=DiffPlex.Wpf"
+ Icon="{StaticResource Logo}" Width="1100" Height="680" MinWidth="720" MinHeight="360"
+ WindowStartupLocation="CenterOwner" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
+ Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}">
+ <DockPanel Background="{DynamicResource Surface}">
+    <Border DockPanel.Dock="Top" Padding="16,12" Background="{DynamicResource Light}">
+        <DockPanel>
+            <Button Style="{StaticResource Flat}" DockPanel.Dock="Right" Content="다음 변경 ↓" Click="Next"/>
+            <Button Style="{StaticResource Flat}" DockPanel.Dock="Right" Content="이전 변경 ↑" Click="Previous"/>
+            <ComboBox x:Name="Versions" DockPanel.Dock="Right" Width="158" Margin="10,0" SelectionChanged="Compare" AutomationProperties.Name="비교 대상"/>
+            <TextBlock x:Name="Filename" FontSize="15" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+        </DockPanel>
+    </Border>
+    <TextBlock x:Name="Note" DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Margin="15,10"/>
+    <DockPanel x:Name="Resolution" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="12,8">
+        <WrapPanel DockPanel.Dock="Top">
+            <Button x:Name="PickServer" Content="서버 최신본 가져오기" Style="{StaticResource Outline}"/>
+            <Button x:Name="PickMine" Content="내 수정본 가져오기" Style="{StaticResource Outline}" Margin="6,0"/>
+            <Button x:Name="SaveMerge" Content="병합본 적용" Style="{StaticResource Accent}"/>
+        </WrapPanel>
+        <TextBox x:Name="Merged" Height="155" Margin="0,6,0,0" AcceptsReturn="True" AcceptsTab="True" FontFamily="Consolas, Malgun Gothic" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="병합본"/>
+    </DockPanel>
+    <diff:DiffViewer x:Name="Viewer" IsSideBySide="True" IsCommandBarVisible="False" IgnoreWhiteSpace="False" IgnoreCase="False"
+        FontFamily="Consolas, Malgun Gothic" FontSize="14" Background="{DynamicResource Surface}"
+        UnchangedForeground="{DynamicResource Ink}" UnchangedBackground="{DynamicResource Surface}"
+        LineNumberForeground="{DynamicResource Muted}" HeaderForeground="{DynamicResource Ink}" HeaderBackground="{DynamicResource Bubble}"
+        ImaginaryBackground="{DynamicResource Light}" SplitterBackground="{DynamicResource Line}" SplitterBorderBrush="{DynamicResource Line}"
+        InsertedForeground="{DynamicResource Positive}" DeletedForeground="{DynamicResource Negative}"
+        InsertedBackground="#301BB985" DeletedBackground="{DynamicResource Danger}"/>
+ </DockPanel>
+</Window>

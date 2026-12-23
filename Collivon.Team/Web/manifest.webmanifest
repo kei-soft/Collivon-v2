@@ -1,0 +1,13 @@
+{
+  "name": "Collivon",
+  "short_name": "Collivon",
+  "lang": "ko",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#17388D",
+  "theme_color": "#17388D",
+  "icons": [
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

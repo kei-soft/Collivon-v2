@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>1.19.0</Version>
+    <AssemblyName>Collivon</AssemblyName>
+    <RootNamespace>Collivon</RootNamespace>
+    <Product>Collivon</Product>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Drawing;System.Windows.Forms" />
+    <Compile Include="../Collivon.Team/Compatibility.cs" Link="Compatibility.cs"/>
+    <Compile Include="../Collivon.Team/Contracts.cs" Link="Collaboration/Contracts.cs" />
+    <ProjectReference Include="../Collivon.Team/Collivon.Team.csproj" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
+    <PackageReference Include="YDotNet" Version="0.7.0" />
+    <PackageReference Include="YDotNet.Native.Win32" Version="0.7.0" />
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="DiffPlex.Wpf" Version="1.9.1" />
+    <PackageReference Include="EasyWindowsTerminalControl" Version="1.0.38" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="ColorCode.Core" Version="2.0.15" />
+    <InternalsVisibleTo Include="Checks" />
+    <None Include="../README.md;../TEAM.md;../LICENSE;../NOTICE;../THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PracticeServer)' != ''">
+    <Content Include="$(PracticeServer)" Link="Server/Collivon.Team.exe" CopyToPublishDirectory="Always" ExcludeFromSingleFile="false" />
+  </ItemGroup>
+  <Target Name="IncludeTeamServer" AfterTargets="Build" Condition="'$(PracticeServer)' == ''">
+    <ItemGroup>
+      <ServerFiles Include="../Collivon.Team/bin/$(Configuration)/net10.0/Collivon.Team.dll" />
+      <ServerFiles Exclude="../Collivon.Team/bin/$(Configuration)/net10.0/*.Team.dll" Include="../Collivon.Team/bin/$(Configuration)/net10.0/*.dll;../Collivon.Team/bin/$(Configuration)/net10.0/Collivon.Team.exe;../Collivon.Team/bin/$(Configuration)/net10.0/Collivon.Team.*.json;../Collivon.Team/bin/$(Configuration)/net10.0/runtimes/win-x64/native/e_sqlite3.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ServerFiles)" DestinationFolder="$(TargetDir)Server" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishTeamServer" AfterTargets="Publish" Condition="'$(PracticeServer)' == ''">
+    <Copy SourceFiles="@(ServerFiles)" DestinationFolder="$(PublishDir)Server" />
+  </Target>
+  <Target Name="ExcludeTerminalSymbols" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'Microsoft.Terminal.Control.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

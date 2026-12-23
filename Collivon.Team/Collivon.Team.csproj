@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <Version>1.19.0</Version>
+    <AssemblyName>Collivon.Team</AssemblyName>
+    <RootNamespace>Collivon.Team</RootNamespace>
+    <Product>Collivon Team</Product>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Remove="Web/**" />
+    <None Remove="Web/**" />
+    <EmbeddedResource Include="Web/*" LogicalName="web/%(Filename)%(Extension)" />
+    <None Update="Agent.Dockerfile" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../Installer/Setup-Postgres.ps1;../Installer/Setup-MinIO.ps1;../Installer/Set-ClusterRelay.ps1" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Start-TeamServer.ps1" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../TEAM.md;../LICENSE;../NOTICE;../THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="AWSSDK.S3" Version="4.1.100.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <Compile Include="../Collivon/Transcript.cs;../Collivon/Attachment.cs;../Collivon/Models.cs;../Collivon/Agent.cs" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+  </ItemGroup>
+</Project>

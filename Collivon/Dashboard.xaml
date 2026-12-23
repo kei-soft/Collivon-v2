@@ -1,0 +1,57 @@
+<Window x:Class="Collivon.Dashboard"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="에이전트 대시보드" Icon="{StaticResource Logo}" Width="880" Height="560" MinWidth="700" MinHeight="400"
+ WindowStartupLocation="CenterOwner" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
+ Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}">
+ <Border Background="{DynamicResource Surface}" Padding="24">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top">
+        <CheckBox x:Name="Notifications" DockPanel.Dock="Right" Content="Windows 알림" Click="ToggleNotifications"
+                  VerticalAlignment="Center" ToolTip="백그라운드 작업의 승인·응답 요청과 완료·오류를 알립니다."/>
+        <TextBlock Text="에이전트 대시보드" FontWeight="Bold" FontSize="21"/>
+    </DockPanel>
+    <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="-4,20,-4,20">
+        <Border Margin="4,0" CornerRadius="10" Background="{DynamicResource Tint}" Padding="16,12">
+            <StackPanel><TextBlock Text="실행 중" Foreground="{DynamicResource Primary}"/><TextBlock x:Name="ActiveCount" FontSize="26" FontWeight="SemiBold"/></StackPanel>
+        </Border>
+        <Border Margin="4,0" CornerRadius="10" Background="{DynamicResource Warn}" Padding="16,12">
+            <StackPanel><TextBlock Text="승인 · 응답 대기"/><TextBlock x:Name="WaitingCount" FontSize="26" FontWeight="SemiBold"/></StackPanel>
+        </Border>
+        <Border Margin="4,0" CornerRadius="10" Background="{DynamicResource Light}" Padding="16,12">
+            <StackPanel><TextBlock Text="완료" Foreground="{DynamicResource Positive}"/><TextBlock x:Name="DoneCount" FontSize="26" FontWeight="SemiBold"/></StackPanel>
+        </Border>
+        <Border Margin="4,0" CornerRadius="10" Background="{DynamicResource Danger}" Padding="16,12">
+            <StackPanel><TextBlock Text="오류 · 중단" Foreground="{DynamicResource Negative}"/><TextBlock x:Name="ErrorCount" FontSize="26" FontWeight="SemiBold"/></StackPanel>
+        </Border>
+    </UniformGrid>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <ComboBox x:Name="Filter" Width="160" DockPanel.Dock="Right" AutomationProperties.Name="세션 상태"/>
+        <TextBlock Text="모든 프로젝트" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Grid>
+        <ListBox x:Name="Rows" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource Row}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="프로젝트별 작업">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <Button Style="{StaticResource Outline}" Content="열기" DockPanel.Dock="Right" Click="Open"/>
+                        <Button Style="{StaticResource Flat}" Content="중지" DockPanel.Dock="Right" Margin="0,0,6,0"
+                          Click="Cancel" Foreground="{DynamicResource Negative}" Visibility="{Binding Running,Converter={StaticResource Visible}}"/>
+                        <TextBlock DockPanel.Dock="Right" Width="77" Text="{Binding Status}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <TextBlock DockPanel.Dock="Right" Width="82" Text="{Binding Duration}" Style="{StaticResource Caption}"/>
+                        <TextBlock DockPanel.Dock="Right" Width="100" Text="{Binding Agent}" Style="{StaticResource Caption}"/>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="14" FontWeight="SemiBold" ToolTip="{Binding Title}"/>
+                            <TextBlock Text="{Binding Project.Name}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Project.Folder}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="Empty" Text="해당하는 작업이 없습니다." Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
+    </Grid>
+  </DockPanel>
+ </Border>
+</Window>

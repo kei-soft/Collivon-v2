@@ -1,0 +1,29 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Collivon" Manufacturer="Collivon" Version="1.19.0" Scope="perMachine"
+           UpgradeCode="6892283C-0E53-45A9-B7F5-F408A4F0D120">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Collivon is installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Collivon"/>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="Shortcut">
+        <Shortcut Id="OpenCollivon" Name="Collivon" Target="[INSTALLFOLDER]Collivon.exe" WorkingDirectory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKCU" Key="Software\CollivonWpf" Name="Shortcut" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Application">
+      <Files Directory="INSTALLFOLDER" Include="$(var.ReleaseDir)\**">
+        <Exclude Files="$(var.ReleaseDir)\e_sqlite3.dll"/>
+        <Exclude Files="$(var.ReleaseDir)\Server\e_sqlite3.dll"/>
+      </Files>
+      <Component Directory="INSTALLFOLDER" Id="ClientSQLite">
+        <File Id="ClientNative" Source="$(var.ReleaseDir)\e_sqlite3.dll" DefaultLanguage="0"/>
+      </Component>
+      <Component Directory="INSTALLFOLDER" Subdirectory="Server" Id="TeamSQLite">
+        <File Id="ServerNative" Source="$(var.ReleaseDir)\Server\e_sqlite3.dll" DefaultLanguage="0"/>
+      </Component>
+      <ComponentRef Id="Shortcut"/>
+    </Feature>
+  </Package>
+</Wix>

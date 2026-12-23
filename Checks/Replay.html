@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collivon · 세 사람의 배송비 오류 수정</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111425;color:#fafaff;font:15px/1.5 "Malgun Gothic",sans-serif}
+main{margin:auto;width:min(100%,1280px);padding:12px 20px}
+header,nav,footer,.switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,nav{justify-content:space-between;margin-bottom:10px}
+strong{font-size:20px;letter-spacing:-.6px}strong span{color:#b9adff;margin-right:10px}
+button{font:inherit;font-weight:600;border:1px solid #454b69;border-radius:8px;color:inherit;background:#222740;padding:6px 13px;cursor:pointer}
+button:hover{background:#3a4164}button[aria-pressed=true],#play{background:#654ee5;border-color:#9987ff}
+button:focus-visible,input:focus-visible{outline:3px solid #66e8ce;outline-offset:2px}
+#screen{display:block;width:100%;height:clamp(380px,calc(100dvh - 180px),894px);object-fit:contain;cursor:zoom-in}
+#screen.big{height:auto;min-width:1050px;cursor:zoom-out}
+section{overflow:auto}nav{margin:10px 0}#caption{font-size:17px;font-weight:600}
+#who{color:#73efd5;margin-right:12px}small,output{color:#b9bfd9;font-variant-numeric:tabular-nums}
+input{flex:1;min-width:80px;accent-color:#a794ff;cursor:pointer}
+footer{justify-content:center}#play{min-width:94px}
+@media(max-width:770px){main{padding:10px}#screen{height:auto}button{font-size:13px;padding:6px 9px}#caption{font-size:15px}}
+</style>
+<main>
+<header>
+ <strong><span>Collivon</span>배송비 오류 함께 고치기</strong>
+ <div class="switch" aria-label="화면 선택" role="group"></div>
+</header>
+<section><img id="screen" alt="팀 채팅, 공동 편집기와 샌드박스 실행 화면" tabindex="0" role="button" title="확대 또는 축소"></section>
+<nav><div><b id="who"></b><span id="caption"></span></div><small>WPF 시연 기록 · 화면을 누르면 확대됩니다</small></nav>
+<footer>
+ <button id="prev">이전</button><button id="play">재생</button><button id="next">다음</button>
+ <input aria-label="장면 이동" type="range" min="0" value="0"><output></output>
+</footer>
+</main>
+<script>
+const {names,steps}=/*RECORDING*/null;
+const $=s=>document.querySelector(s), img=$('#screen'), bar=$('input'), play=$('#play');
+let i=0, camera=-1, running=true, timer;
+bar.max=steps.length-1;
+['자동 전환',...names].forEach((name,n)=>{
+ const b=document.createElement('button');
+ b.textContent=name;
+ b.onclick=()=>{camera=n-1;draw()};
+ $('.switch').append(b);
+});
+function draw(){
+ const s=steps[i], view=camera<0?s.view:camera;
+ img.src='data:image/png;base64,'+s.frames[view];
+ img.alt=names[view]+' 화면. '+s.caption;
+ $('#who').textContent=names[view]+' 화면';
+ $('#caption').textContent=s.caption;
+ $('.switch').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n-1===camera));
+ bar.value=i;
+ $('output').textContent=(i+1)+' / '+steps.length;
+ play.textContent=running?'일시정지':i===steps.length-1?'다시 보기':'재생';
+}
+function go(n,auto=false){
+ clearTimeout(timer);
+ i=Math.max(0,Math.min(n,steps.length-1));
+ running=auto && i<steps.length-1;
+ draw();
+ if(running)timer=setTimeout(()=>go(i+1,true),steps[i].ms);
+}
+play.onclick=()=>go(i===steps.length-1?0:i,!running);
+$('#prev').onclick=()=>go(i-1);
+$('#next').onclick=()=>go(i+1);
+bar.oninput=()=>go(+bar.value);
+img.onclick=()=>{img.classList.toggle('big');go(i)};
+document.onkeydown=e=>{
+ if(e.target===img && ['Enter',' '].includes(e.key)){e.preventDefault();img.click()}
+ else if(e.target!==bar && ['ArrowLeft','ArrowRight'].includes(e.key))go(i+(e.key==='ArrowLeft'?-1:1));
+ else if(e.key===' ' && e.target===document.body){e.preventDefault();play.click()}
+};
+go(0,true);
+</script>
+</html>

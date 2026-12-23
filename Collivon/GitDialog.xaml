@@ -1,0 +1,63 @@
+<Window x:Class="Collivon.GitDialog"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Git 관리" Icon="{StaticResource Logo}" Width="530" Height="615" MinWidth="460" MinHeight="490"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
+ Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" Loaded="InitializeGit" Closing="GuardClose">
+ <Border Padding="23,18,23,20" Background="{DynamicResource Surface}">
+ <DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+        <Button DockPanel.Dock="Right" Content="닫기" Style="{StaticResource Outline}" IsCancel="True" Width="65"/>
+        <TextBlock x:Name="Status" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,0,12,0"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel x:Name="Actions" Margin="0,0,5,0">
+        <TextBlock Text="브랜치 및 작업 공간" FontSize="18" FontWeight="Bold"/>
+        <TextBlock x:Name="FolderLabel" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,6,0,10"/>
+        <DockPanel>
+            <Button Content="전환" Style="{StaticResource Outline}" DockPanel.Dock="Right" Margin="8,0,0,0" Width="68" Click="Switch"/>
+            <ComboBox x:Name="Branches" AutomationProperties.Name="로컬 브랜치"/>
+        </DockPanel>
+        <TextBlock Text="새 브랜치 이름" Margin="0,16,0,6" FontWeight="SemiBold"/>
+        <DockPanel>
+            <Button Content="생성" Style="{StaticResource Outline}" DockPanel.Dock="Right" Margin="8,0,0,0" Width="68" Click="Create"/>
+            <TextBox x:Name="NameInput" AutomationProperties.Name="새 브랜치 이름" MaxLength="150"/>
+        </DockPanel>
+        <CheckBox x:Name="Separate" IsChecked="True" Content="별도 워크트리에서 새 세션 열기" Margin="0,6,0,0"/>
+        <TextBlock Text="워크트리는 현재 커밋에서 시작합니다. 커밋하지 않은 변경은 원래 폴더에 남습니다."
+                   TextWrapping="Wrap" Style="{StaticResource Caption}"/>
+        <Border Height="1" Background="{DynamicResource Line}" Margin="0,16"/>
+        <DockPanel>
+            <TextBlock Text="커밋할 파일" FontSize="15" FontWeight="SemiBold"/>
+            <TextBlock x:Name="BranchName" Style="{StaticResource Caption}" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <TextBox x:Name="Staged" IsReadOnly="True" FontFamily="Consolas, Malgun Gothic" MaxHeight="90" MinHeight="44"
+                 Margin="0,8" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="저장소 전체 스테이징 목록"/>
+        <DockPanel>
+            <Button x:Name="CommitButton" Content="커밋" Click="Commit" Style="{StaticResource Accent}" Width="68" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+            <Grid>
+                <TextBox x:Name="CommitMessage" AutomationProperties.Name="커밋 메시지" ToolTip="커밋 메시지" MaxLength="1024"/>
+                <TextBlock Text="커밋 메시지" IsHitTestVisible="False" Margin="10,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding Text,ElementName=CommitMessage}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </DockPanel>
+        <Border Height="1" Background="{DynamicResource Line}" Margin="0,16"/>
+        <DockPanel Margin="0,0,0,9">
+            <Button Style="{StaticResource Outline}" DockPanel.Dock="Right" Click="OpenPullRequests" Content="GitHub · PR 관리"/>
+            <TextBlock Text="원격 저장소" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <UniformGrid Columns="2">
+            <Button Style="{StaticResource Outline}" Margin="0,0,4,0" Click="Pull" Content="Pull · Fast-forward"/>
+            <Button Style="{StaticResource Outline}" Margin="4,0,0,0" Click="Push" Content="Push · origin"/>
+        </UniformGrid>
+     </StackPanel>
+    </ScrollViewer>
+ </DockPanel>
+ </Border>
+</Window>

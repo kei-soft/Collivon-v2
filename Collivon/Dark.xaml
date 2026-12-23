@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="MentionBlue" Color="#79B9FF"/>
+    <SolidColorBrush x:Key="Ink" Color="#E8EAF5"/>
+    <SolidColorBrush x:Key="Muted" Color="#AAB2CA"/>
+    <SolidColorBrush x:Key="Line" Color="#363C51"/>
+    <SolidColorBrush x:Key="Primary" Color="#B2ABFF"/>
+    <SolidColorBrush x:Key="Light" Color="#1B1F2C"/>
+    <SolidColorBrush x:Key="Tint" Color="#34315D"/>
+    <SolidColorBrush x:Key="Surface" Color="#141721"/>
+    <SolidColorBrush x:Key="Side" Color="#191D29"/>
+    <SolidColorBrush x:Key="Bubble" Color="#282842"/>
+    <SolidColorBrush x:Key="Danger" Color="#42262E"/>
+    <SolidColorBrush x:Key="Warn" Color="#392F22"/>
+    <SolidColorBrush x:Key="WarnLine" Color="#855D2B"/>
+    <SolidColorBrush x:Key="Frame" Color="#494E63"/>
+    <SolidColorBrush x:Key="Positive" Color="#73DEB9"/>
+    <SolidColorBrush x:Key="Negative" Color="#FF9389"/>
+    <SolidColorBrush x:Key="Hover" Color="#272D41"/>
+</ResourceDictionary>

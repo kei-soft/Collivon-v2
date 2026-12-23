@@ -1,0 +1,30 @@
+<Window x:Class="Collivon.SessionDialog"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="세션 설정" Icon="{StaticResource Logo}" Width="446" SizeToContent="Height"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
+ Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI, Malgun Gothic" FontSize="13">
+ <Border Background="{DynamicResource Surface}" Padding="24,18,24,22">
+ <StackPanel>
+    <TextBlock x:Name="Provider" FontWeight="Bold" FontSize="20"/>
+    <StackPanel x:Name="Saved">
+        <TextBlock Text="세션 이름" FontWeight="SemiBold" Margin="0,18,0,6"/>
+        <TextBox x:Name="SessionName" MaxLength="120" AutomationProperties.Name="세션 이름"/>
+        <CheckBox x:Name="Pinned" Content="목록 맨 위에 고정" Margin="0,8,0,0"/>
+    </StackPanel>
+    <StackPanel x:Name="Options">
+        <TextBlock Text="모델" FontWeight="SemiBold" Margin="0,16,0,6"/>
+        <ComboBox x:Name="Model" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.Name="모델 ID"/>
+        <TextBlock Text="모델 ID를 직접 입력하거나 목록에서 선택하세요.&#x0a;비워 두면 CLI 기본값을 사용합니다." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        <TextBlock Text="추론 강도" FontWeight="SemiBold" Margin="0,16,0,6"/>
+        <ComboBox x:Name="Effort" AutomationProperties.Name="추론 강도"/>
+    </StackPanel>
+    <TextBlock x:Name="Hint" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,10,0,18"/>
+    <DockPanel>
+        <Button x:Name="Remove" Click="Delete" Content="기록 삭제" Foreground="{DynamicResource Negative}" Style="{StaticResource Flat}" DockPanel.Dock="Left"/>
+        <Button Content="저장" Click="Save" IsDefault="True" Style="{StaticResource Accent}" DockPanel.Dock="Right" Width="76" Margin="8,0,0,0"/>
+        <Button Content="취소" IsCancel="True" Style="{StaticResource Outline}" Width="68" HorizontalAlignment="Right"/>
+    </DockPanel>
+ </StackPanel>
+ </Border>
+</Window>

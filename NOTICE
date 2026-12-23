@@ -1,0 +1,23 @@
+Collivon
+Copyright (C) 2026 Collivon contributors
+
+Collivon is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed WITHOUT ANY WARRANTY. See LICENSE.
+
+Collivon is a modified version of Atrium, ported to .NET, WPF and ASP.NET Core
+and changed since then. It is not affiliated with or endorsed by the Atrium
+project.
+
+  Atrium
+  Copyright (C) 2026 Gary Basin
+  Licensed under the GNU Affero General Public License, version 3 or later.
+  https://github.com/useatrium/atrium
+  Based on commit 599870ce92c079375ba8d08bd4c2ced9af0c86c5 (2026-08-04).
+  Modified by the Collivon contributors, 2026.
+
+Atrium includes the Centaur runtime, derived from paradigmxyz/centaur and
+licensed under Apache-2.0 OR MIT. Collivon talks to Centaur over its API.
+
+Third-party packages keep their own licenses. See THIRD-PARTY-NOTICES.txt.

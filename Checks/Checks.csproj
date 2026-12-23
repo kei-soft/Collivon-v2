@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Collivon/Collivon.csproj" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <None Update="Replay.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CopyTeamServer" AfterTargets="Build">
+    <ItemGroup>
+      <TeamFiles Include="../Collivon/bin/$(Configuration)/net10.0-windows10.0.19041.0/Server/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TeamFiles)" DestinationFolder="$(TargetDir)Server" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
