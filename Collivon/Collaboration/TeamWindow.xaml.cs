@@ -18,6 +18,7 @@ public partial class TeamWindow : Window
 
     void EditProfile(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         if (new ProfileWindow(this, null, ChatName) { Owner = this }.ShowDialog() == true)
             Notice.Text = "계정 정보를 저장했습니다.";
     }
@@ -59,7 +60,7 @@ public partial class TeamWindow : Window
         Message.TextArea.TextView.LineTransformers.Add(new MentionColors(this));
         Message.TextArea.Caret.PositionChanged += (_, _) => UpdateMentions();
         Message.TextArea.SelectionChanged += (_, _) => UpdateMentions();
-        Message.TextChanged += (_, _) => { UpdateMentions(); draftChanged = DateTime.UtcNow; TellTyping(); };
+        Message.TextChanged += (_, _) => { MessageHint.Visibility = Message.Document.TextLength == 0 ? Visibility.Visible : Visibility.Collapsed; UpdateMentions(); draftChanged = DateTime.UtcNow; TellTyping(); };
         Message.TextArea.TextEntering += (_, e) => { if (!FitsMessage(e.Text.Length)) e.Handled = true; };
         DataObject.AddPastingHandler(Message.TextArea, (_, e) =>
         {
@@ -68,15 +69,15 @@ public partial class TeamWindow : Window
         Code.TextArea.TextView.BackgroundRenderers.Add(new Carets(this));
         Code.TextArea.TextView.LineTransformers.Add(new EditorWindow.Contrast());
         ICSharpCode.AvalonEdit.Search.SearchPanel.Install(Code);
+        ShowStage("chat");
+        ((System.Collections.Specialized.INotifyCollectionChanged)Channels.Items).CollectionChanged += (_, _) => ArrangeRooms();
+        RoomList.SelectionChanged += (_, _) =>
+        {
+            if (!arranging && RoomList.SelectedItem is string channel) Channels.SelectedItem = channel;
+        };
         Activated+=(_,_)=>ReadVisible();
         ConversationTabs.SelectionChanged+=(_,e)=>{if(e.OriginalSource==ConversationTabs) ReadVisible();};
         timer.Tick += (_, _) => { Flush(); ShareAnswer(); SendCursor(); SaveDrafts(); ShowTypists(); };
-    }
-
-    private void ToggleTheme(object sender, RoutedEventArgs e)
-    {
-        try { App.SwitchTheme(MessengerSession?.Settings ?? AccountStore ?? Practice?.ThemeStore ?? preferences); }
-        catch (Microsoft.Data.Sqlite.SqliteException ex) { Notice.Text = ex.Message; }
     }
 
     private async void Host(object sender, RoutedEventArgs e) => await Connect(true);
@@ -158,7 +159,7 @@ public partial class TeamWindow : Window
             Listen<string>("PublicChannel", AddPrivate);
             Listen<string>("SpaceDeleted", SpaceDeleted);
             Listen<string>("Incoming",Incoming);
-            Listen<Dictionary<string,int>>("Unread",counts => { if(RoomList.Tag!=null) RoomList.Tag=counts; });
+            Listen<Dictionary<string,int>>("Unread",counts => { if(RoomList.Tag!=null) { RoomList.Tag=counts; CountHidden(); } });
             Listen<bool>("Attention",_=>RefreshAttention());
             Listen<string>("Typing", name => { typists[name] = DateTime.UtcNow.AddSeconds(4); ShowTypists(); });
             Listen<RoomPrefs>("Rooms", ShowRooms);
@@ -204,7 +205,7 @@ public partial class TeamWindow : Window
                 ShowStreams();
                 if (job != null) ShowLiveLink(LiveStatus.Text);
                 else if (!streams.Keys.Any(k => k.StartsWith("activity:", StringComparison.Ordinal)))
-                    LiveLink.Visibility = Visibility.Collapsed;
+                { LiveSummary.Text = ""; ShowLiveLink(); }
             });
             client.Closed += _ => Dispatcher.InvokeAsync(() =>
             {
@@ -244,7 +245,10 @@ public partial class TeamWindow : Window
             previousNames.UnionWith(welcome.PreviousNames ?? []);
             MyProfile.Visibility = welcome.PreviousNames != null ? Visibility.Visible : Visibility.Collapsed;
             Code.IsReadOnly = role == "viewer";
-            BoardButton.Visibility = welcome.Board != null ? Visibility.Visible : Visibility.Collapsed;
+            BoardButton.Visibility = BoardTab.Visibility = BoardLink.Visibility = welcome.Board != null ? Visibility.Visible : Visibility.Collapsed;
+            TasksButton.Visibility = FilesButton.Visibility = welcome.Efforts != null ? Visibility.Visible : Visibility.Collapsed;
+            FindButton.Visibility = RoomSidebar.Visibility = Visibility.Visible;
+            NewWork.Visibility = role == "viewer" ? Visibility.Collapsed : Visibility.Visible;
             AiTools.Visibility = welcome.Board != null && role != "viewer" ? Visibility.Visible : Visibility.Collapsed;
             Manage.Visibility = role == "admin" ? Visibility.Visible : Visibility.Collapsed;
             Upload.IsEnabled = NewDocument.IsEnabled = Share.IsEnabled = role != "viewer";
@@ -266,6 +270,7 @@ public partial class TeamWindow : Window
             ready = true;
             foreach (var apply in queued) apply();
             Login.Visibility = Retry.Visibility = Visibility.Collapsed;
+            LoginBar.Visibility = PracticeBar.Visibility;
             CopyKey.Visibility = Password.Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             Connection.Text = $"{welcome.Workspace}   ·   {ChatName} ({role})   ·   {Endpoint.Text}";
             Workspace.IsEnabled = true;
@@ -344,6 +349,7 @@ public partial class TeamWindow : Window
         foreach (var id in pointers.Keys.Except(roster.Members.Select(m => m.Id)).ToArray()) pointers.Remove(id);
         onlineMembers = roster.Online ?? roster.Members;
         PeopleTitle.Text = $"이 방에 접속 중  {roster.Members.Length}";
+        PeopleButton.Content = $"{roster.Members.Length}명 접속 중";
         People.ItemsSource = roster.Members;
         Message.TextArea.TextView.Redraw();
         if (MentionMenu.IsVisible) UpdateMentions();
@@ -413,12 +419,18 @@ public partial class TeamWindow : Window
         else if (Keyboard.Modifiers == ModifierKeys.None) Send(sender, e);
     }
 
-    private void OpenLive(object sender, RoutedEventArgs e) => LiveTab.IsSelected = true;
-
-    private void ShowLiveLink(string text)
+    private void OpenLive(object sender, RoutedEventArgs e)
     {
-        LiveSummary.Text = "실시간  ›  " + text;
-        LiveLink.Visibility = Visibility.Visible;
+        if (job != null && streams.Count == 0) ShowStage("work");
+        else LiveTab.IsSelected = true;
+    }
+
+    private void ShowLiveLink(string? text = null)
+    {
+        if (text != null) LiveSummary.Text = "실시간  ›  " + text;
+        // The work view already shows the run.
+        LiveLink.Visibility = LiveSummary.Text == "" || StageName == "work" && !streams.Keys.Any(k => k.StartsWith("activity:", StringComparison.Ordinal))
+            ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ShowStreams()
@@ -491,6 +503,7 @@ public partial class TeamWindow : Window
             LiveOutput.ScrollToEnd();
         }
         JobStatus.ToolTip = JobStatus.Text;
+        ShowWork(info);
         UpdateBoard();
         Log.ScrollToEnd();
         RefreshStatus();

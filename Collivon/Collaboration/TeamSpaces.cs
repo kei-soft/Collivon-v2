@@ -11,6 +11,7 @@ public partial class TeamWindow
     string? creatingChannel;
     async void DeleteCurrentRoom(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         var name = activeChannel;
         if (!InSpace(name) || name == "general") return;
         if (board != null || drafts.Values.Any(d => d.Dirty) || question != null || job?.Status == "실행 중")
@@ -128,6 +129,9 @@ public partial class TeamWindow
         spaceId=snapshot.SpaceId;
         agentRooms = snapshot.ChatAgents != null;
         chatAgents = snapshot.ChatAgents ?? [];
+        AskPanel.Tag = null;
+        stagedRun = null;
+        ShowStage(snapshot.Run?.Status is "실행 중" or "응답 대기" || snapshot.Run?.CardId is > 0 and var id && snapshot.Board?.Any(c => c.Id == id && c.Files > 0) == true ? "work" : "chat");
         AgentMenu.Visibility = agentRooms && role != "viewer" ? Visibility.Visible : Visibility.Collapsed;
         DeleteRoom.Visibility = snapshot.CanDeleteSpace ? Visibility.Visible : Visibility.Collapsed;
         StopQuestion.Visibility = question == null ? Visibility.Collapsed : Visibility.Visible;
@@ -154,7 +158,6 @@ public partial class TeamWindow
         if (Documents.SelectedIndex < 0) Documents.SelectedIndex = 0;
         streams.Clear();
         foreach (var feed in snapshot.Feeds) streams[feed.Id] = feed;
-        LiveLink.Visibility = Visibility.Collapsed;
         ShowRun(snapshot.Run);
         ShowStreams();
         Code.Document.UndoStack.ClearAll();

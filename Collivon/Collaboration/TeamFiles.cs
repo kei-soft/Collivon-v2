@@ -124,6 +124,7 @@ public partial class TeamWindow
         Sync.Text = conflicts != null ? "확인 필요 · " + conflicts.Base.Name :
             !Online ? "오프라인" : current?.Dirty == true ? "동기화 중…" : $"공유됨 · v{current?.Base.Revision}";
         Sync.ToolTip = Sync.Text;
+        DocumentsButton.Content = conflicts != null ? "공동 문서 · 확인 필요" : "공동 문서";
         Conflict.Visibility = current?.Conflict == true ? Visibility.Visible : Visibility.Collapsed;
         AttachButton.IsEnabled=CanEdit && !attaching;
         Give.IsEnabled = Online && role != "viewer";
@@ -137,8 +138,14 @@ public partial class TeamWindow
         Run.ToolTip = Suggesting ? "제어권자에게 AI 작업 지시를 제안합니다." : null;
         Run.IsEnabled = Suggesting && current != null || controls && (job?.CanSteer == true || !running && current != null &&
             (Runner.SelectedIndex > 0 || image != null) && !drafts.Values.Any(d => d.Dirty));
-        AnswerRequest.Visibility = controls && job?.Pending != null ? Visibility.Visible : Visibility.Collapsed;
+        AskActions.Visibility = controls ? Visibility.Visible : Visibility.Collapsed;
+        AskWaiting.Visibility = controls ? Visibility.Collapsed : Visibility.Visible;
+        TakeControl.Visibility = Online && role != "viewer" && driver != self ? Visibility.Visible : Visibility.Collapsed;
+        RunOptions.Visibility = running || Suggesting ? Visibility.Collapsed : Visibility.Visible;
+        Command.Tag = Suggesting ? "제어권자에게 제안할 지시" : job?.CanSteer == true ? "진행 중인 작업에 추가로 지시하기" : Runner.SelectedIndex > 0 ? "AI에게 맡길 일" : "실행할 Linux 명령";
         Stop.IsEnabled = controls && running;
+        Stop.Visibility = controls && running ? Visibility.Visible : Visibility.Collapsed;
+        if (Suggesting && Command.Text == "ls -la") Command.Clear();
         Apply.Visibility = role == "viewer" || job?.Proposal == null ? Visibility.Collapsed : Visibility.Visible;
     }
 

@@ -27,6 +27,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="ColorCode.Core" Version="2.0.15" />
+    <Resource Include="Fonts/*.ttf" />
     <InternalsVisibleTo Include="Checks" />
     <None Include="../README.md;../TEAM.md;../LICENSE;../NOTICE;../THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

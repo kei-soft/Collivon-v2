@@ -156,7 +156,7 @@ public partial class TeamWindow
             DockPanel.SetDock(header,Dock.Top);
             panel.Children.Add(header);
             var dialog=new Window {Owner=Window.GetWindow((Button)sender)??this,Title="미리보기 · "+file.Name,Content=panel,Width=850,Height=680,
-                Background=Background,Foreground=Foreground,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+                Background = Background, Foreground = Foreground, FontFamily = FontFamily,WindowStartupLocation=WindowStartupLocation.CenterOwner};
             using var input=new MemoryStream(bytes,false);
             var ext=Path.GetExtension(file.Name).ToLowerInvariant();
             if(ext is ".docx" or ".xlsx" or ".txt" or ".md" or ".csv" or ".log")

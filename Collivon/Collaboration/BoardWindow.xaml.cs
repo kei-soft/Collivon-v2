@@ -26,15 +26,19 @@ public partial class TeamWindow
     {
         if (cards.TryGetValue(c.Id, out var old) && old.Version >= c.Version) return;
         cards[c.Id] = c;
+        if (job?.CardId == c.Id) ShowWork(job);
         UpdateBoard();
     }
 
     void UpdateBoard()
     {
-        BoardButton.Content = $"작업 보드   {cards.Values.Count(c => c.Stage == "완료")}/{cards.Count}";
+        BoardButton.Content = "작업 보드 열기";
+        BoardTab.Content = cards.Count == 0 ? "작업 보드" : $"작업 보드 {cards.Values.Count(c => c.Stage == "완료")}/{cards.Count}";
+        BoardLink.Content = cards.Count == 0 ? "작업 추가하기" : $"전체 {cards.Count}건 · 완료 {cards.Values.Count(c => c.Stage == "완료")}건";
+        WorkItems.ItemsSource = cards.Values.OrderBy(c => c.Stage == "완료").ThenByDescending(c => c.Id).ToArray();
+        WorkHint.Text = cards.Count == 0 ? "아직 작업이 없습니다. 작업 보드를 열어 추가하세요." : "카드 내용과 담당자, 변경안 검토는 작업 보드에서 할 수 있습니다.";
         if (AccountStore != null || Practice?.Demo.Key is "planning" or "office")
         {
-            WorkItems.ItemsSource = cards.Values.OrderByDescending(c => c.Id).ToArray();
             WorkHint.Text = AccountStore != null ? "대화, 문서와 작업 보드는 현재 방에서 공유됩니다." :
                 cards.Values.Any(c => c.Files > 0) ? "민서 창에서 작업 보드를 열고 검토 카드 → 비교 후 반영을 선택하세요." :
                 cards.Values.Any(c => c.Stage == "완료") ? "왼쪽 위 파일 목록에서 협업보고서를 열고 공동 편집하세요. 업무 문서에서 Word와 Excel로 내보낼 수 있습니다." :

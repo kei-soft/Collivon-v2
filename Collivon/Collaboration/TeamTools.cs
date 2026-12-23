@@ -54,8 +54,9 @@ public partial class TeamWindow
 
     void ManageChatAgents(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         var channel = activeChannel;
-        var menu = new ContextMenu { PlacementTarget = AgentMenu };
+        var menu = new ContextMenu { PlacementTarget = RoomSettings };
         foreach (var name in providers)
         {
             var add = !chatAgents.Contains(name);
@@ -68,6 +69,7 @@ public partial class TeamWindow
 
     async void PrivateChat(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         if (!Online) return;
         var people = onlineMembers.Where(p => p.Id != self && (Practice == null || p.Name != "Codex")).ToArray();
         var allowAi = agentRooms && role != "viewer";
@@ -91,7 +93,7 @@ public partial class TeamWindow
         Refresh();
         if (people.Length == 0) list.Visibility = Visibility.Collapsed;
         var dialog = new Window { Title = "방 만들기 · 참여자 선택", Owner = this, Width = 410, SizeToContent = SizeToContent.Height,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Background, Foreground = Foreground,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Background, Foreground = Foreground, FontFamily = FontFamily,
             Content = new StackPanel { Margin = new Thickness(20), Children = {
                 new TextBlock { Text = "방 이름" }, title,
                 new TextBlock { Text = people.Length == 0 ? "접속한 다른 팀원이 없습니다." : "팀원 초대 · 여러 명 선택 가능" }, list,
@@ -180,7 +182,7 @@ public partial class TeamWindow
             DockPanel.SetDock(follow,Dock.Bottom);
             DockPanel.SetDock(link,Dock.Bottom);
             var dialog = new Window { Title = "팀 실행 기록  ·  최근 30건", Owner = this, Width = 740, Height = 510,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Background, Foreground = Foreground,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Background, Foreground = Foreground, FontFamily = FontFamily,
                 Content = new DockPanel { Margin = new Thickness(18), Children = { list,replay,reuse,link,follow,content } } };
             list.SelectionChanged += async (_,_) =>
             {

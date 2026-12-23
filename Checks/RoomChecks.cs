@@ -88,7 +88,7 @@ internal static class RoomChecks
         await lead.ConnectionHub.InvokeAsync("SetRoom", room, "pin", false);
         await lead.ConnectionHub.InvokeAsync("SetRoom", room, "mute", false);
         await second.ConnectionHub.InvokeAsync("SetRoom", room, "archive", true);
-        await until(() => second.ArchivedRooms.IsVisible && lead.ArchivedRooms.IsVisible);
+        await until(() => second.ArchivedRooms.Visibility == Visibility.Visible && lead.ArchivedRooms.Visibility == Visibility.Visible);
         Expect(second.RoomList.Items.Contains(room), "open archived room hidden");
         await select(second, "general");
         Expect(!second.RoomList.Items.Contains(room) && second.Channels.Items.Contains(room), "archived room visible");
@@ -96,7 +96,7 @@ internal static class RoomChecks
         Expect(second.RoomList.Items.Contains(room), "archived rooms toggle");
         Click(second.ArchivedRooms);
         await lead.ConnectionHub.InvokeAsync("PostMessage", "다시 시작합니다.", room, null);
-        await until(() => second.RoomList.Items.Contains(room) && !second.ArchivedRooms.IsVisible);
+        await until(() => second.RoomList.Items.Contains(room) && second.ArchivedRooms.Visibility != Visibility.Visible);
         Console.WriteLine("PASS: pin, mute, archive and automatic return");
 
         lead.Message.Text = "나중에 보낼 글";
@@ -119,7 +119,8 @@ internal static class RoomChecks
             Click(Named(w, "방에서 열기"));
         });
         await until(() => third.InSpace(room) && third.Documents.SelectedItem as string == "점검표.md");
-        if (third.DocumentsPanel.IsVisible) Click(third.DocumentsButton);
+        Expect(third.DocumentsPanel.IsVisible, "opened document hidden");
+        third.ShowStage("chat");
         await Dialog("AI 작업", () => lead.ShowTasks(lead, new()), async w =>
         {
             await until(() => Named(w, "새로 고침").IsEnabled);
@@ -133,7 +134,6 @@ internal static class RoomChecks
         Suggestion[] queue = [new(2, second.ChatName, "표 제목을 굵게 해 주세요.", DateTimeOffset.Now), new(1, third.ChatName, "글꼴을 바꿔 주세요.", DateTimeOffset.Now, "거절", lead.ChatName, "다음에 반영하겠습니다.")];
         foreach (var w in new[] { lead, second })
         {
-            Click(w.DocumentsButton);
             w.ShowQueue(queue);
             w.ShowRun(run);
         }
@@ -141,14 +141,14 @@ internal static class RoomChecks
         Expect((string)lead.SuggestionButton.Content == "제안 1건" && lead.JobStatus.Text.Contains("10,240"), "queue or usage");
         lead.Runner.ItemsSource = new[] { "Shell", "Centaur · Codex" };
         lead.Runner.SelectedIndex = 1;
-        Expect(lead.EffortLevel.IsVisible && lead.EffortLevel.Items.Count == 6, "effort choices");
+        Expect(lead.EffortLevel.Visibility == Visibility.Visible && lead.EffortLevel.Items.Count == 6, "effort choices");
         lead.UpdateLayout();
         Shot(lead, "suggestion-driver");
         Shot(second, "suggestion-peer");
-        App.ApplyTheme(true);
+        Themes.Apply("Dark");
         await Task.Delay(150);
         Shot(lead, "suggestion-dark");
-        App.ApplyTheme(false);
+        Themes.Apply("Work");
         await Dialog("AI 작업 제안", () => Click(lead.SuggestionButton), w =>
         {
             Expect(Named(w, "AI에 보내기").IsVisible, "driver actions");
@@ -160,11 +160,80 @@ internal static class RoomChecks
             Expect(!Inside<Button>(w).Any(b => b.IsVisible), "peer actions");
             return Task.CompletedTask;
         });
-        foreach (var w in new[] { lead, second }) Click(w.DocumentsButton);
+        // The same run in every theme: a question, then a change waiting for review.
+        await lead.ConnectionHub.InvokeAsync("PostMessage", "내보내기에서 한글이 깨진다는 문의가 또 왔어요. 오늘 안에 고칠 수 있을까요?", room, null);
+        await second.ConnectionHub.InvokeAsync("PostMessage", "인코딩 문제 같아요. 다른 화면에도 영향이 있는지 봐야 해요.", room, null);
+        await lead.ConnectionHub.InvokeAsync("PostMessage", "Codex에게 맡길게요. 끝나면 확인 부탁드려요.", room, null);
+        const string log = "[13:00:00] [Centaur · Codex] Centaur · 샌드박스 준비 중\n[13:00:10] [Centaur · Codex] Centaur · 에이전트 작업 중\n[13:01:00] [Centaur · Codex] 파일 변경 · 점검표.md";
+        var asked = run with { Output = log, Pending = new("q1", "Codex 질문", "주문 내역 내보내기도 같은 방식으로 바꿀까요?", true) };
+        string States(RunInfo r, WorkCard? c = null) => string.Join(",", TeamWindow.Steps(r, c).Select(s => s.State));
+        Expect(States(run with { Output = "" }) == "now,next,next,next" && States(asked) == "done,wait,next,next" &&
+            States(run with { Output = log + "\n[13:02:00] 독립 검증 1/3 · python" }) == "done,done,now,next" &&
+            States(run with { Output = log, Status = "중지됨" }) == "done,wait,next,next" &&
+            States(run with { Output = log, Status = "독립 검증 완료" }) == "done,done,done,done" &&
+            States(run with { Output = log, Status = "독립 검증 완료" }, new(1, 1, "", "", "검토", 1)) == "done,done,done,wait" &&
+            TeamWindow.Steps(run with { Agent = null }, null).Length == 0, "work steps");
+        foreach (var w in new[] { lead, second }) w.ShowRun(asked);
+        lead.UpdateLayout();
+        Expect(lead.StageName == "work" && lead.AskInput.IsVisible && lead.AnswerRequest.IsVisible && !second.AnswerRequest.IsVisible && second.AskWaiting.IsVisible, "question panel");
+        foreach (var (key, _) in Themes.All)
+        {
+            Themes.Apply(key);
+            await Task.Delay(200);
+            Shot(lead, "theme-ask-" + key);
+        }
+        Themes.Apply("Work");
+        Shot(second, "theme-ask-peer");
+        Expect(second.Chat.FontWeight == FontWeights.Normal && !second.Stop.IsVisible && lead.Stop.IsVisible, "chat weight or stop button");
+        await lead.ConnectionHub.InvokeAsync("SaveCard", new WorkCard(0, 0, "점검표 정리", "Codex", "검토"), new[] { new Collivon.Collaboration.Page("점검표.md", 1, "- 항목\n- 한글 확인\n- 엑셀에서 열기") });
+        await until(() => lead.cards.Count == 1 && second.cards.Count == 1);
+        lead.ShowRun(asked with { Pending = null, Status = "독립 검증 완료", CanSteer = false, CardId = lead.cards.Values.Single().Id });
+        await until(() => lead.ChangesTab.IsVisible);
+        Expect(lead.Changes.IsVisible && !lead.Log.IsVisible && lead.Changes.Items.Cast<TeamWindow.ChangeLine>().Count(l => l.Kind == "+") == 2, "changed lines");
+        foreach (var (key, _) in Themes.All)
+        {
+            Themes.Apply(key);
+            await Task.Delay(200);
+            Shot(lead, "theme-review-" + key);
+            lead.ShowStage("chat");
+            await Task.Delay(100);
+            Shot(lead, "theme-chat-" + key);
+            lead.ShowStage("docs");
+            await Task.Delay(100);
+            Shot(lead, "theme-docs-" + key);
+            lead.ShowStage("board");
+            await Task.Delay(100);
+            Shot(lead, "theme-board-" + key);
+            lead.ShowStage("work");
+        }
+        async Task Menu(string name, System.Windows.Controls.Primitives.Popup popup, Action open)
+        {
+            open();
+            await Task.Delay(300);
+            Expect(popup.IsOpen, name + " menu");
+            File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory, "menu-" + name + ".local.png"), Program.Snapshot((FrameworkElement)popup.Child));
+            popup.IsOpen = false;
+        }
+        lead.Activate();
+        await Menu("me", lead.MeMenu, () => Click(lead.Me));
+        await Menu("rooms", lead.RoomsMenu, () => Click(lead.MoreRooms));
+        await Menu("people", lead.PeopleMenu, () => Click(lead.PeopleButton));
+        await Menu("room", lead.RoomPopup, () => Click(lead.RoomSettings));
+        await Menu("add", lead.AddMenu, () => Click(lead.AddRoom));
+        lead.Width = 970;
+        lead.UpdateLayout();
+        await Task.Delay(200);
+        Shot(lead, "narrow");
+        Expect(((ListBoxItem)lead.RoomList.ItemContainerGenerator.ContainerFromItem(room)).TranslatePoint(new(), lead).X > 0, "open room tab hidden");
+        Expect(lead.AddRoom.TranslatePoint(new(lead.AddRoom.ActualWidth, 0), lead).X <= lead.AttentionButton.TranslatePoint(new(), lead).X, "room buttons cut off");
+        lead.Width = 1280;
+        Themes.Apply("Work");
+        Console.WriteLine("PASS: work steps, question, changed lines and four themes");
+        foreach (var w in new[] { lead, second }) w.ShowStage("chat");
         await select(lead, "general");
         await select(third, "general");
         await select(lead, room);
-        await until(() => lead.DeleteRoom.IsVisible);
+        await until(() => lead.DeleteRoom.Visibility == Visibility.Visible);
         await lead.ConnectionHub.InvokeAsync("DeleteSpace", room);
         await until(() => new[] { lead, second, third }.All(w => w.InSpace("general") && !w.Channels.Items.Contains(room)));
         await lead.ConnectionHub.InvokeAsync("EditMessage", Shown(lead).Last(p => p.HasLink).Id, null);

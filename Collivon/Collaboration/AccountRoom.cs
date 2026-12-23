@@ -29,8 +29,6 @@ internal static class AccountRoom
                 w.RegistrationName.Visibility = Visibility.Visible;
                 w.Workspace.Visibility = Visibility.Collapsed;
                 w.AccountIntro.Visibility = Visibility.Visible;
-                w.SandboxPanel.Visibility = Visibility.Collapsed;
-                w.WorkSummary.Visibility = Visibility.Visible;
                 w.WorkTitle.Text = "팀 업무 현황";
                 w.HostButton.Visibility = w.OtherButton.Visibility = w.ServerOptions.Visibility = Visibility.Collapsed;
                 w.RegisterButton.Visibility = w.AccountHelp.Visibility = w.PracticeBar.Visibility = Visibility.Visible;
@@ -107,7 +105,7 @@ public partial class TeamWindow
         var label = ChatName;
         Title = $"{label}  |  Collivon 팀";
         AccountLabel?.Invoke(label);
-        Notice.Text = role == "admin" ? "오른쪽 위 관리자 → 계정과 초대에서 editor를 선택하고, 회원마다 새 초대 코드를 발급하세요." :
+        Notice.Text = role == "admin" ? "오른쪽 위 내 이름 → 관리자 → 계정과 초대에서 editor를 선택하고, 회원마다 새 초대 코드를 발급하세요." :
             "접속한 팀원은 방 만들기로 초대할 수 있습니다. 초대받은 방은 채팅 위에서 여세요.";
     }
 }

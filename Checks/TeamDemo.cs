@@ -191,7 +191,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
                 Click(login.Submit);
                 await Until(() => !login.IsVisible);
                 var chat = Application.Current.Windows.OfType<TeamWindow>().Single(w => w.ChatName == name);
-                if (chat.InviteMember.IsVisible != admin || !chat.RoomSidebar.IsVisible) throw new Exception("Wrong permissions or layout");
+                if ((chat.InviteMember.Visibility == Visibility.Visible) != admin || !chat.RoomSidebar.IsVisible) throw new Exception("Wrong permissions or layout");
                 return chat;
             }
             try
@@ -268,10 +268,10 @@ internal sealed class TeamDemo(TeamWindow[] team)
                 lead.UpdateLayout();
                 if (lead.Message.ActualHeight <= single) throw new Exception($"Message height {single} => {lead.Message.ActualHeight}");
                 Program.Render(lead, Path.Combine(AppContext.BaseDirectory,"multiline"));
-                App.ApplyTheme(true);
+                Themes.Apply("Dark");
                 await Task.Delay(150);
                 Program.Render(lead, Path.Combine(AppContext.BaseDirectory,"multiline-dark"));
-                App.ApplyTheme(false);
+                Themes.Apply("Work");
                 Type(new string('가', 250));
                 await Task.Delay(150);
                 if (lead.Message.ActualHeight <= single || lead.Message.ActualHeight > lead.Message.MaxHeight) throw new Exception("Wrap height " + lead.Message.ActualHeight);
@@ -342,7 +342,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
                     throw new Exception("Multiline delivery");
                 await Task.Delay(300);
                 Program.Render(lead,Path.Combine(AppContext.BaseDirectory,"chat"));
-                Click(lead.DocumentsButton);
+                lead.ShowStage("docs");
                 if (!lead.DocumentsPanel.IsVisible) throw new Exception("Documents hidden");
                 if (!lead.Run.IsEnabled) throw new Exception("Default sandbox unavailable");
                 var admin = new AdminWindow(lead.ConnectionHub) { Owner = lead };
@@ -371,7 +371,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
                 Click(admin.SandboxSwitch);
                 await Until(() => lead.Run.IsEnabled && admin.SandboxSwitch.IsEnabled);
                 admin.Close();
-                Click(lead.DocumentsButton);
+                lead.ShowStage("chat");
                 await lead.AddPage("group.txt","group-data");
                 await Until(() => third.Documents.Items.Contains("group.txt"));
                 foreach (var w in team) await SelectRoom(w, "general");
@@ -440,7 +440,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
                 }
                 await DenyDelete(outsider,"general");
                 await DenyDelete(invited,dm);
-                if (!lead.DeleteRoom.IsVisible || invited.DeleteRoom.IsVisible) throw new Exception("DM delete menu");
+                if (lead.DeleteRoom.Visibility != Visibility.Visible || invited.DeleteRoom.Visibility == Visibility.Visible) throw new Exception("DM delete menu");
                 await lead.ConnectionHub.InvokeAsync("DeleteSpace", dm);
                 await Until(() => team.All(w => w.InSpace("general") && !w.Channels.Items.Contains(dm)));
                 if (team.Any(w => !w.Documents.Items.Contains("project.txt"))) throw new Exception("General changed");
@@ -451,7 +451,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
                 await invited.AddPage("erase.txt","temporary document");
                 await invited.ConnectionHub.InvokeAsync("PostMessage","temporary chat",tempRoom,(string?)null);
                 await Until(() => outsider.Chat.Items.Count == 1);
-                if (!invited.DeleteRoom.IsVisible || outsider.DeleteRoom.IsVisible) throw new Exception("Owner permissions");
+                if (invited.DeleteRoom.Visibility != Visibility.Visible || outsider.DeleteRoom.Visibility == Visibility.Visible) throw new Exception("Owner permissions");
                 await DenyDelete(outsider, tempRoom);
                 var delayed = new TaskCompletionSource<string>();
                 var delayedAsk = outsider.AskTeam(new("Codex", "@Codex 늦은 답변", tempRoom, null,
@@ -495,12 +495,12 @@ internal sealed class TeamDemo(TeamWindow[] team)
                 await Until(() => invited.cards.Count == 1 && invited.Chat.Items.Cast<Post>().Any(p => p.Text == "memo-only"));
                 if (wrongRoom != 0 || lead.Feeds.Items.Count != 0 || lead.cards.Count != 0 || lead.Chat.Items.Cast<Post>().Any(p => p.Channel == "memo"))
                     throw new Exception("Late AI result in wrong room");
-                Click(invited.DocumentsButton);
-                App.ApplyTheme(true);
+                invited.ShowStage("docs");
+                Themes.Apply("Dark");
                 await Task.Delay(180);
                 Program.Render(invited, Path.Combine(AppContext.BaseDirectory, "room-memo"));
-                Click(invited.DocumentsButton);
-                App.ApplyTheme(false);
+                invited.ShowStage("chat");
+                Themes.Apply("Work");
                 await SelectRoom(invited, "general");
                 await Until(() => lead.People.Items.Count == 3);
                 if (!lead.Run.IsEnabled)
@@ -635,7 +635,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
         try
         {
             using var settings = new Store(Path.Combine(home.FullName,"settings.db"));
-            App.ApplyTheme(false);
+            Themes.Apply("Work");
             var run = AccountRoom.Run(home.FullName,settings);
             TeamWindow[] windows = [];
             try
@@ -674,7 +674,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
                     if(i<2) await Scene(w,"가입 코드를 비우고 같은 암호를 다시 입력해 로그인합니다.");
                     Click(w.JoinButton);
                     await demo.Wait(()=>w.Workspace.IsEnabled && w.Login.Visibility == Visibility.Collapsed);
-                    if(w.Manage.IsVisible != (i==0)) throw new Exception("Unexpected admin access");
+                    if((w.Manage.Visibility == Visibility.Visible) != (i==0)) throw new Exception("Unexpected admin access");
                     if (i==0)
                     {
                         await Scene(lead,"서연만 오른쪽 위에 관리자 버튼이 보입니다.");
@@ -701,7 +701,7 @@ internal sealed class TeamDemo(TeamWindow[] team)
                     Click(form.Children.OfType<Button>().Single());
                 };
                 pick.Start();
-                Click(lead.RoomButton);
+                Click(lead.CreateRoom);
                 await demo.Wait(()=>dev.RoomInvite.IsVisible && qa.RoomInvite.IsVisible);
                 await Scene(dev,"지훈이 채팅 위의 초대받은 방 열기를 누릅니다.");
                 Click(dev.RoomInvite);
@@ -766,13 +766,13 @@ internal sealed class TeamDemo(TeamWindow[] team)
             Click(qa.BoardButton);
             var panel = qa.board!;
             panel.ShowCard(pending);
-            Click(qa.ThemeButton);
+            Themes.Apply("Dark");
             await Task.Delay(220);
             if (team.Append<Window>(panel).Any(w => w.Background is not System.Windows.Media.SolidColorBrush { Color.R: < 50 }))
                 throw new Exception("Team dark theme");
             Program.Render(lead,Path.Combine(AppContext.BaseDirectory,"team-dark"));
             Program.Render(panel,Path.Combine(AppContext.BaseDirectory,"board-dark"));
-            Click(lead.ThemeButton);
+            Themes.Apply("Work");
             await Task.Delay(120);
             if (team.Append<Window>(panel).Any(w => w.Background is not System.Windows.Media.SolidColorBrush { Color.R: 255 }))
                 throw new Exception("Team light theme");

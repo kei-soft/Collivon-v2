@@ -1,7 +1,7 @@
 <Window x:Class="Collivon.ProfileWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="내 계정" Icon="{StaticResource Logo}"
  Width="424" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
- FontFamily="Segoe UI, Malgun Gothic" FontSize="14" Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}">
+ FontFamily="{DynamicResource UiFont}" FontSize="14" Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}">
  <Border Background="{DynamicResource Surface}" Padding="26">
  <StackPanel x:Name="Form">
   <TextBlock x:Name="LoginId" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>

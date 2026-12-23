@@ -25,7 +25,7 @@ public partial class TeamWindow
             panel.Children.Add(all);
         }
         panel.Children.Add(list);
-        var dialog = new Window { Owner = this, Title = title, Background=Background,Foreground=Foreground,Content = panel, Width = 650, Height = 480,
+        var dialog = new Window { Owner = this, Title = title, Background = Background, Foreground = Foreground, FontFamily = FontFamily,Content = panel, Width = 650, Height = 480,
             WindowStartupLocation = WindowStartupLocation.CenterOwner };
         ok.Click += (_, _) => dialog.DialogResult = true;
         return dialog.ShowDialog() == true ? list.SelectedItems.Cast<string>().ToArray() : [];
@@ -115,7 +115,7 @@ public partial class TeamWindow
         var scope=spaceId;
         var login=Nickname.Text.Trim();
         var linkedRepo=scope==null?null:store?.Repository(scope,login);
-        var tree=new TreeView {Background=Background,Foreground=Foreground};
+        var tree=new TreeView {Background = Background, Foreground = Foreground, FontFamily = FontFamily};
         System.Windows.Automation.AutomationProperties.SetName(tree,"공유 프로젝트 파일");
         foreach(var page in snapshot)
         {
@@ -131,7 +131,7 @@ public partial class TeamWindow
             leaf!.Tag=page.Name;
         }
         var dialog=new Window {Owner=this,Title="프로젝트 · "+origin,Width=610,Height=540,
-            WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Background,Foreground=Foreground};
+            WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = Background, Foreground = Foreground, FontFamily = FontFamily};
         var actions=new WrapPanel {Margin=new(0,10,0,0)};
         DockPanel.SetDock(actions,Dock.Bottom);
         var repoLabel=new TextBlock {Text="이 PC의 Git 저장소 · "+(linkedRepo??"연결 안 됨"),TextWrapping=TextWrapping.Wrap,Margin=new(0,0,0,10)};

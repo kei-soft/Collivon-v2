@@ -516,7 +516,7 @@ internal static class Program
                 store.LinkRepository("one","A",null);
                 Expect(store.Repository("one","A")==null,"unlink");
                 store.Notifications = true;
-                Expect(store.Notifications && !store.Dark, "independent notification setting");
+                Expect(store.Notifications && store.Theme == "Work", "independent notification setting");
                 store.Delete(old);
                 Expect(!store.Sessions(old.Project).Any(), "delete");
             }
@@ -534,7 +534,17 @@ internal static class Program
                 return w;
             }
             var w = Open(null);
+            void PickTheme(string key) => Themes.Picker(w, w.store, text => throw new Exception(text)).Children.OfType<Button>()
+                .Single(b => (string)b.Tag == key).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Expect(w.NotifyEnabled, "tray restored");
+            foreach (var (key, _) in Themes.All)
+            {
+                PickTheme(key);
+                Expect(w.store.Theme == key && Themes.Current == key, "theme saved");
+                await Task.Delay(80);
+                if (render) Render(w, "personal-" + key);
+            }
+            PickTheme("Work");
             w.NotifyEnabled = false;
             if (render) Render(w, "welcome");
             Directory.CreateDirectory(Path.Combine(root, "sub"));
@@ -560,7 +570,7 @@ internal static class Program
             var document = MessageDocument.Render(s.Entries[2].Body);
             Expect(document.Blocks.Count == 4 && document.Blocks.LastBlock is Paragraph code &&
                 code.Inlines.OfType<Span>().Any(), "Markdown and syntax coloring");
-            w.ThemeButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            PickTheme("Dark");
             await Task.Delay(80);
             Expect(((SolidColorBrush)w.FindResource("Surface")).Color.R < 50, "dark theme");
             if (render) Render(w, "dark");
@@ -568,7 +578,7 @@ internal static class Program
             w.Close();
             w = Open(null);
             Expect(((SolidColorBrush)w.FindResource("Surface")).Color.R < 50, "theme restored");
-            w.ThemeButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            PickTheme("Work");
             Expect(((SolidColorBrush)w.FindResource("Surface")).Color.R == 255, "light theme");
             s = (Session)w.DataContext;
             Expect(s.Entries.Count == 4 && s.Entries[0].Body == "한국어 작업 요청" && !s.Configurable, "restored");
@@ -660,7 +670,11 @@ internal static class Program
     internal static byte[] Snapshot(Window window)
     {
         window.UpdateLayout();
-        var root = (FrameworkElement)window.Content;
+        return Snapshot((FrameworkElement)window.Content);
+    }
+
+    internal static byte[] Snapshot(FrameworkElement root)
+    {
         var image = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         image.Render(root);
         var png = new PngBitmapEncoder();

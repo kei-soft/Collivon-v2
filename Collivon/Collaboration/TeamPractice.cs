@@ -122,8 +122,7 @@ internal sealed class TeamPractice(HubConnection bot, CancellationToken stop, Ac
             if (!development)
             {
                 w.WorkTitle.Text = Demo.Name + "  /  담당 업무와 검토 현황";
-                w.WorkSummary.Visibility = Visibility.Visible;
-                w.SandboxPanel.Visibility = Visibility.Collapsed;
+                w.ShowStage("docs");
                 w.Code.WordWrap = true;
                 w.Code.ShowLineNumbers = false;
                 w.Code.FontFamily = w.FontFamily;
@@ -152,7 +151,8 @@ internal sealed class TeamPractice(HubConnection bot, CancellationToken stop, Ac
             w.Connection.Text = $"시연  ·  {name} ({role})     /     {guide}";
             w.CopyKey.Visibility = Visibility.Collapsed;
             if (development) w.Notice.Text = "팀 채팅에서 @Codex 로 질문하세요. 질문, 수정안 작성, 두 AI의 협업 중 선택할 수 있습니다.";
-            w.PracticeBar.Visibility = Visibility.Visible;
+            w.PracticeBar.Visibility = w.LoginBar.Visibility = Visibility.Visible;
+            if (development) w.ShowStage("work");
             w.Closed += (_, _) => { windows.Remove(w); if (windows.Count == 0) done.TrySetResult(); };
             windows.Add(w);
         }

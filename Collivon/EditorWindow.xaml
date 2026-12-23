@@ -3,7 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:edit="http://icsharpcode.net/sharpdevelop/avalonedit"
  Icon="{StaticResource Logo}" Width="980" Height="685" MinWidth="650" MinHeight="360"
- WindowStartupLocation="CenterOwner" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
+ WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource UiFont}" FontSize="13"
  Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" Closing="CheckSave" PreviewKeyDown="Shortcut">
  <DockPanel Background="{DynamicResource Surface}">
     <Border DockPanel.Dock="Top" Padding="16,12" Background="{DynamicResource Light}">

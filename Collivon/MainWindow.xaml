@@ -2,7 +2,7 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Collivon" Icon="{StaticResource Logo}" Width="1280" Height="822" MinWidth="960" MinHeight="640"
- WindowStartupLocation="CenterScreen" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
+ WindowStartupLocation="CenterScreen" FontFamily="{DynamicResource UiFont}" FontSize="13"
  Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" UseLayoutRounding="True"
  TextOptions.TextFormattingMode="Display" Closing="OnClosing" PreviewKeyDown="WindowKey">
  <Window.Resources>
@@ -59,7 +59,7 @@
         </Border>
     </DataTemplate>
     <DataTemplate x:Key="Suggestion">
-        <Button Click="UseSuggestion" Style="{StaticResource Outline}" Margin="4" Padding="12,15" Height="98"
+        <Button Click="UseSuggestion" Style="{StaticResource Outline}" Margin="4" Padding="12,15" MinHeight="98"
                 HorizontalContentAlignment="Stretch" ToolTip="{Binding Prompt}">
             <StackPanel>
                 <TextBlock Text="{Binding Icon}" Style="{StaticResource Glyph}" HorizontalAlignment="Left" Foreground="{Binding Color}" FontSize="19"/>
@@ -85,7 +85,7 @@
                 <Button Click="NewSession" Style="{StaticResource Accent}" Height="40" HorizontalContentAlignment="Stretch" ToolTip="새 세션 (Ctrl+N)">
                     <DockPanel Margin="4,0">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;"/>
-                        <TextBlock Text="Ctrl N" FontWeight="Normal" Foreground="#DEDCFF" FontSize="12" HorizontalAlignment="Right" DockPanel.Dock="Right"/>
+                        <TextBlock Text="Ctrl N" FontWeight="Normal" Foreground="{DynamicResource OnAccent}" Opacity="0.8" FontSize="12" HorizontalAlignment="Right" DockPanel.Dock="Right"/>
                         <TextBlock Text="새 세션" Margin="10,0"/>
                     </DockPanel>
                 </Button>
@@ -136,8 +136,8 @@
                     <TextBlock x:Name="ClaudeState" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
                 </DockPanel>
                 <DockPanel Margin="0,9,0,0">
-                <Button DockPanel.Dock="Right" x:Name="ThemeButton" Click="ToggleTheme" Style="{StaticResource Outline}" ToolTip="{DynamicResource ThemeAction}" AutomationProperties.Name="테마 전환">
-                    <TextBlock Text="{DynamicResource ThemeGlyph}" Style="{StaticResource Glyph}"/>
+                <Button DockPanel.Dock="Right" x:Name="ThemeButton" Click="ToggleTheme" Style="{StaticResource Outline}" ToolTip="테마 선택" AutomationProperties.Name="테마 선택">
+                    <TextBlock Text="&#xE790;" Style="{StaticResource Glyph}"/>
                 </Button>
                 <Button Click="ShowHelp" Style="{StaticResource Flat}" HorizontalContentAlignment="Left" Padding="3,6">
                     <StackPanel Orientation="Horizontal">
@@ -161,7 +161,7 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <Ellipse Width="7" Height="7" Margin="5,0,0,0" Fill="#0FA574" DockPanel.Dock="Right" Visibility="{Binding Running,Converter={StaticResource Visible}}"/>
+                                <Ellipse Width="7" Height="7" Margin="5,0,0,0" Fill="{DynamicResource Positive}" DockPanel.Dock="Right" Visibility="{Binding Running,Converter={StaticResource Visible}}"/>
                                 <StackPanel>
                                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0"><Run Text="{Binding Agent,Mode=OneWay}"/>  ·  <Run Text="{Binding Status,Mode=OneWay}"/></TextBlock>
@@ -212,15 +212,15 @@
             <Canvas Width="256" Height="102" HorizontalAlignment="Center">
                 <Ellipse Width="255" Height="74" Canvas.Top="15">
                     <Ellipse.Fill>
-                        <RadialGradientBrush><GradientStop Color="#EAE7FF"/><GradientStop Color="#00EEEDFF" Offset="1"/></RadialGradientBrush>
+                        <RadialGradientBrush><GradientStop Color="#338693AB"/><GradientStop Color="#008693AB" Offset="1"/></RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>
-                <Path Stroke="#D8D5FC" StrokeThickness="1.2" Data="M20,66 C51,125 249,39 229,30 C207,-1 0,25 20,66 Z" />
-                <Path Stroke="#C8C2FB" StrokeThickness="1.2" Data="M33,24 C15,57 224,114 222,61 C221,24 47,1 33,24 Z"/>
-                <Ellipse Canvas.Left="31" Canvas.Top="23" Width="6" Height="6" Fill="#9D8FFB"/>
-                <Ellipse Canvas.Left="195" Canvas.Top="74" Width="7" Height="7" Fill="#6D60E5"/>
-                <Path Canvas.Left="64" Canvas.Top="70" Fill="#8879FA" Data="M7,0 Q8,6 14,7 Q8,8 7,14 Q6,8 0,7 Q6,6 7,0"/>
-                <Path Canvas.Left="174" Canvas.Top="7" Fill="#AFA4FF" Data="M6,0 Q7,5 12,6 Q7,7 6,12 Q5,7 0,6 Q5,5 6,0"/>
+                <Path Stroke="{DynamicResource Track}" StrokeThickness="1.2" Data="M20,66 C51,125 249,39 229,30 C207,-1 0,25 20,66 Z" />
+                <Path Stroke="{DynamicResource Track}" StrokeThickness="1.2" Data="M33,24 C15,57 224,114 222,61 C221,24 47,1 33,24 Z"/>
+                <Ellipse Canvas.Left="31" Canvas.Top="23" Width="6" Height="6" Fill="{DynamicResource Primary}"/>
+                <Ellipse Canvas.Left="195" Canvas.Top="74" Width="7" Height="7" Fill="{DynamicResource Primary}"/>
+                <Path Canvas.Left="64" Canvas.Top="70" Fill="{DynamicResource Primary}" Data="M7,0 Q8,6 14,7 Q8,8 7,14 Q6,8 0,7 Q6,6 7,0"/>
+                <Path Canvas.Left="174" Canvas.Top="7" Fill="{DynamicResource Primary}" Data="M6,0 Q7,5 12,6 Q7,7 6,12 Q5,7 0,6 Q5,5 6,0"/>
                 <Image Source="{StaticResource Logo}" Canvas.Top="21" Canvas.Left="98" Width="60" Height="60"/>
             </Canvas>
             <TextBlock Text="무엇을 함께 만들까요?" FontWeight="Bold" FontSize="26" HorizontalAlignment="Center" Margin="0,8,0,8"/>
@@ -274,7 +274,7 @@
                     <Style TargetType="Border">
                         <Setter Property="BorderBrush" Value="{DynamicResource Frame}"/>
                         <Style.Triggers>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#796BEB"/></Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Primary}"/></Trigger>
                         </Style.Triggers>
                     </Style>
                 </Border.Style>

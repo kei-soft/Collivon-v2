@@ -46,7 +46,7 @@ public partial class TeamWindow
         DockPanel.SetDock(heading,Dock.Top);
         foreach(var element in new UIElement[]{open,detail,status}) DockPanel.SetDock(element,Dock.Bottom);
         var dialog=new Window {Owner=this,Title="확인할 일",Width=700,Height=570,
-            Background=Background,Foreground=Foreground,WindowStartupLocation=WindowStartupLocation.CenterOwner,
+            Background = Background, Foreground = Foreground, FontFamily = FontFamily,WindowStartupLocation=WindowStartupLocation.CenterOwner,
             Content=new DockPanel {Margin=new(16),Children={heading,open,detail,status,list}}};
         ActivityItem[] items=[],shown=[];
         ActivityItem? Selected()=>list.SelectedIndex>=0 && list.SelectedIndex<shown.Length ? shown[list.SelectedIndex] : null;

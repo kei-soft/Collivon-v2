@@ -47,6 +47,7 @@ public partial class TeamWindow
         var next=new Dictionary<string,int>(current);
         if(count>0) next[name]=count; else next.Remove(name);
         RoomList.Tag=next;
+        CountHidden();
     }
 
     void Incoming(string name)
@@ -75,6 +76,7 @@ public partial class TeamWindow
 
     async void SearchAll(object sender,RoutedEventArgs e)
     {
+        CloseMenus();
         if(!Online || spaceId is not string origin) return;
         var channel=activeChannel;
         var query=new TextBox {Text=FindChat.Text,MaxLength=100};
@@ -94,7 +96,7 @@ public partial class TeamWindow
         DockPanel.SetDock(actions,Dock.Bottom);
         foreach(var element in new UIElement[]{heading,list,status}) DockPanel.SetDock(element,Dock.Top);
         var dialog=new Window {Owner=this,Title="통합 검색 · "+RoomLabel.Text,Width=730,Height=610,
-            Background=Background,Foreground=Foreground,WindowStartupLocation=WindowStartupLocation.CenterOwner,
+            Background = Background, Foreground = Foreground, FontFamily = FontFamily,WindowStartupLocation=WindowStartupLocation.CenterOwner,
             Content=new DockPanel {Margin=new(16),Children={heading,list,status,actions,detail}}};
         SearchHit[] hits=[];
         SearchHit? Selected()=>list.SelectedIndex>=0 && list.SelectedIndex<hits.Length?hits[list.SelectedIndex]:null;
@@ -110,7 +112,7 @@ public partial class TeamWindow
         preview.Click+=PreviewAttachment;
         open.Click+=(_,_)=>{if(Selected() is {Kind:"파일"} hit && origin==spaceId && InSpace(channel)){
             dialog.Close();
-            if(MessengerSession!=null) ShowDocuments(true);
+            ShowStage("docs");
             Documents.SelectedItem=hit.Title;
         }};
         async Task Search()

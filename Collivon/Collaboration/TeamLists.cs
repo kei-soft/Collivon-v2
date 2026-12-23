@@ -25,7 +25,7 @@ public partial class TeamWindow
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 8, 0, 0) };
         DockPanel.SetDock(heading, Dock.Top);
         foreach (var element in new UIElement[] { actions, detail, status }) DockPanel.SetDock(element, Dock.Bottom);
-        var dialog = new Window { Owner = this, Title = title, Width = 760, Height = 600, Background = Background, Foreground = Foreground,
+        var dialog = new Window { Owner = this, Title = title, Width = 760, Height = 600, Background = Background, Foreground = Foreground, FontFamily = FontFamily,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new DockPanel { Margin = new(16), Children = { heading, actions, detail, status, list } } };
         return (dialog, query, list, detail, status, actions, heading);
     }
@@ -84,7 +84,7 @@ public partial class TeamWindow
             if (Selected() is not { } t) return;
             dialog.Close();
             await GoTo(new(t.Channel, Run: Running(t) ? null : t.Id));
-            if (Running(t) && InSpace(t.Channel)) LiveTab.IsSelected = true;
+            if (Running(t) && InSpace(t.Channel)) ShowStage("work");
         }
         open.Click += (_, _) => Open();
         list.MouseDoubleClick += (_, _) => Open();
@@ -122,7 +122,7 @@ public partial class TeamWindow
             if (Selected() is not { } f) return;
             dialog.Close();
             if (!await GoTo(new(f.Channel, f.Message)) || f.Message != null || !Documents.Items.Contains(f.Name)) return;
-            if (MessengerSession != null) ShowDocuments(true);
+            ShowStage("docs");
             Documents.SelectedItem = f.Name;
         }
         query.TextChanged += (_, _) => Show();
@@ -167,7 +167,7 @@ public partial class TeamWindow
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
         var dismiss = Action("거절", "Outline", actions);
         var send = Action("AI에 보내기", "Accent", actions);
-        var dialog = new Window { Owner = this, Title = "AI 작업 제안 · " + RoomLabel.Text, Width = 600, SizeToContent = SizeToContent.Height, Background = Background, Foreground = Foreground,
+        var dialog = new Window { Owner = this, Title = "AI 작업 제안 · " + RoomLabel.Text, Width = 600, SizeToContent = SizeToContent.Height, Background = Background, Foreground = Foreground, FontFamily = FontFamily,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new StackPanel { Margin = new(18), Children = { list, status, text, reason, actions } } };
         Suggestion[] shown = [];
         int? editing = null;

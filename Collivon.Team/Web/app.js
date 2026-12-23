@@ -15,6 +15,19 @@ function el(tag, props, ...children) {
   return node;
 }
 
+// The theme stays on this device. Without a choice the page follows the phone's light or dark setting.
+const themes = { Work: '작업', Document: '문서', Messenger: '메신저', Dark: '다크' };
+const preferDark = matchMedia('(prefers-color-scheme: dark)');
+function setTheme(name) {
+  try { if (name) localStorage.setItem('collivon.theme', name); else name = localStorage.getItem('collivon.theme'); } catch { }
+  if (!themes[name]) name = preferDark.matches ? 'Dark' : 'Work';
+  document.documentElement.dataset.theme = name;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bar').trim();
+  return name;
+}
+setTheme();
+preferDark.addEventListener('change', () => setTheme());
+
 // Redraws a part only when its data changed. Replacing a button between touch and release would lose the tap.
 const drawn = new WeakMap();
 function fill(node, data, build) {
@@ -387,7 +400,11 @@ function renderHome() {
 }
 
 async function account() {
-  if (await sheet(done => el('div', { className: 'stack' }, el('h1', {}, me().name), el('p', { className: 'small' }, '이 기기에서만 로그아웃합니다.'),
+  const picks = Object.entries(themes).map(([key, name]) => el('button', { className: 'theme', 'aria-pressed': String(document.documentElement.dataset.theme === key), onclick: e => {
+    setTheme(key);
+    picks.forEach(p => p.setAttribute('aria-pressed', String(p === e.currentTarget)));
+  } }, el('span', { className: `look t-${key}`, 'aria-hidden': 'true' }), name));
+  if (await sheet(done => el('div', { className: 'stack' }, el('h1', {}, me().name), el('b', {}, '테마'), picks, el('p', { className: 'small' }, '테마와 로그아웃은 이 기기에만 적용됩니다.'),
     el('button', { className: 'bad', onclick: () => done(true) }, '로그아웃')))) logout();
 }
 
@@ -442,13 +459,13 @@ function renderRoom() {
   r.chatTab.setAttribute('aria-selected', String(view.pane === 'chat'));
   r.aiTab.setAttribute('aria-selected', String(view.pane === 'ai'));
   const todo = (S.run?.pending ? 1 : 0) + open;
-  fill(r.aiTab, todo, () => ['AI', count(todo)]);
+  fill(r.aiTab, todo, () => ['AI 작업', count(todo)]);
   r.chat.hidden = r.chatBox.hidden = view.pane !== 'chat';
   r.ai.hidden = r.aiBox.hidden = view.pane !== 'ai';
   if (view.pane === 'chat') drawChat(r); else drawAi(r);
 }
 
-function grow(area) { area.style.height = 'auto'; area.style.height = Math.min(160, area.scrollHeight + 2) + 'px'; }
+function grow(area) { area.style.height = 'auto'; area.style.height = Math.min(160, area.scrollHeight + area.offsetHeight - area.clientHeight) + 'px'; }
 
 function buildRoom() {
   const r = {};
@@ -456,7 +473,7 @@ function buildRoom() {
   r.title = el('h1', { className: 'clip' });
   r.sub = el('div', { className: 'small clip' });
   r.offline = el('div', { className: 'offline', role: 'status' }, '서버에 다시 연결하는 중…');
-  r.chatTab = el('button', { role: 'tab', onclick: pane('chat') }, '채팅');
+  r.chatTab = el('button', { role: 'tab', onclick: pane('chat') }, '대화');
   r.aiTab = el('button', { role: 'tab', onclick: pane('ai') });
   r.more = el('button', { className: 'flat', onclick: e => act(e.currentTarget, async () => {
     const height = r.chat.scrollHeight;
@@ -480,7 +497,7 @@ function buildRoom() {
   }, onkeydown: e => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); r.send.click(); }
   } });
-  r.send = el('button', { className: 'main', onclick: () => {
+  r.send = el('button', { className: 'strong', onclick: () => {
     const text = r.text.value.trim();
     if (!text) return;
     if (/^@(codex|claude)(\s|$)/i.test(text)) {
@@ -510,7 +527,7 @@ function buildRoom() {
   r.output = el('pre');
   r.log = el('details', { className: 'card' }, el('summary', {}, '기록'), r.output);
   r.live = el('div');
-  r.ai = el('div', { className: 'scroll' }, r.ask, r.queue, r.back, r.run, r.live, r.log);
+  r.ai = el('div', { className: 'scroll' }, r.back, r.run, r.ask, r.queue, r.live, r.log);
   r.agent = el('select', { 'aria-label': 'AI', onchange: () => render() });
   r.effort = el('select', { 'aria-label': '추론 강도', onchange: () => {
     const agent = r.agent.value, level = r.effort.value;
@@ -662,7 +679,7 @@ function drawAi(r) {
   r.back.hidden = !view.past;
   const shown = view.past || S.run;
   const card = shown?.cardId > 0 ? S.board.get(shown.cardId) : null;
-  fill(r.run, [shown && { ...shown, output: '' }, card, drives()], () => shown ? runCard(shown, card) : el('p', { className: 'small' }, '이 방에서 시작한 작업이 없습니다.'));
+  fill(r.run, [shown && { ...shown, output: '' }, shown && steps(shown, card)?.textContent, card, drives()], () => shown ? runCard(shown, card) : el('p', { className: 'small' }, '이 방에서 시작한 작업이 없습니다.'));
   const live = shown?.status === '실행 중';
   r.log.hidden = !shown?.output;
   if (r.logged !== `${shown?.id}|${live}`) { r.logged = `${shown?.id}|${live}`; r.log.open = live || !card; }
@@ -680,7 +697,7 @@ function question(ask) {
   const reply = text => e => act(e.currentTarget, () => invoke('Answer', ask.id, text()));
   return el('div', { className: 'card warn stack' }, el('b', {}, ask.title), el('div', { className: 'text' }, ask.detail), input,
     !drives() ? el('div', { className: 'small' }, '제어권자의 응답을 기다리고 있습니다.') : el('div', { className: 'row end' }, el('button', { onclick: reply(() => null) }, '거절'),
-      el('button', { className: 'main', onclick: e => ask.question && !input.value.trim() ? toast('응답을 입력하세요.') : reply(() => input.value)(e) }, ask.question ? '응답' : '한 번 허용')));
+      el('button', { className: 'strong', onclick: e => ask.question && !input.value.trim() ? toast('응답을 입력하세요.') : reply(() => input.value)(e) }, ask.question ? '응답' : '한 번 허용')));
 }
 
 function suggestion(s) {
@@ -703,16 +720,38 @@ function suggestion(s) {
       } }, '보내기')) : null);
 }
 
+// The same steps as the PC app, read from the work log.
+function steps(run, card) {
+  if (!run.agent?.startsWith('Centaur · ')) return null;
+  const log = run.output || '';
+  const edits = log.split('파일 변경 · ').length - 1;
+  const checks = [...log.matchAll(/독립 검증 \d\/\d/g)];
+  const worked = Math.max(log.lastIndexOf('에이전트 작업 중'), log.lastIndexOf('파일 변경 · '));
+  const checking = checks.length > 0 && checks.at(-1).index > worked;
+  const live = run.status === '실행 중' || run.status === '응답 대기';
+  const review = card?.files > 0;
+  const broken = !live && !review && /실패|중지|중단|오류|한도|끊김/.test(run.status);
+  const at = live || broken ? checking ? 2 : worked >= 0 || run.pending ? 1 : 0 : review ? 3 : 4;
+  const state = i => i < at ? 'done' : i > at ? 'next' : broken || run.pending || i === 3 ? 'wait' : 'now';
+  const rows = [
+    ['준비', at === 0 && live ? '작업 공간 여는 중' : '작업 공간'],
+    ['작업', run.pending ? '답을 기다림' : at === 1 && broken ? run.status : edits ? `변경 ${edits}회` : at === 1 ? '진행 중' : ''],
+    ['검증', at === 2 && broken ? run.status : checks.length ? `${checks.length}회 확인` : at > 2 ? '자동 검증 없음' : ''],
+    ['팀 검토', review ? `작업 #${card.id}` : card?.stage === '완료' ? '반영됨' : at === 4 ? '바뀐 파일 없음' : '']];
+  return el('ol', { className: 'steps' }, rows.map(([name, detail], i) => el('li', { className: state(i) }, el('b', {}, name), el('span', {}, detail))));
+}
+
 function runCard(run, card) {
   const live = run.status === '실행 중';
   const bad = /실패|거절|시간 초과|중단|오류/.test(run.status);
-  return el('div', { className: 'card' }, el('div', { className: 'row' }, el('span', { className: 'grow state' + (live ? '' : bad ? ' bad' : /완료|통과|성공/.test(run.status) ? ' good' : '') }, live && run.pending ? '응답 대기' : run.status),
+  return el('div', { className: 'card run' }, el('div', { className: 'row' }, el('span', { className: 'grow state' + (live ? '' : bad ? ' bad' : /완료|통과|성공/.test(run.status) ? ' good' : '') }, live && run.pending ? '응답 대기' : run.status),
     live && drives() ? el('button', { className: 'bad', onclick: async e => {
       const button = e.currentTarget;
       if (await ask('실행 중인 작업을 중지할까요?', '중지', true)) act(button, () => invoke('Cancel'));
     } }, '중지') : null),
-  el('div', { className: 'text' }, run.command),
+  el('h2', { className: 'text' }, run.command),
   el('div', { className: 'small' }, [run.author, run.agent || 'Shell', run.effort && '강도 ' + run.effort, tokens(run.usage)].filter(Boolean).join(' · ')),
+  steps(run, card),
   run.queuedInstruction ? el('div', { className: 'small' }, '전달 중 · ' + run.queuedInstruction) : null,
   card ? el('div', { className: 'stack' }, el('div', { className: 'text' }, card.detail), el('button', { onclick: e => act(e.currentTarget, () => changes(card)) }, `변경 파일 ${card.files}개 보기`),
     el('div', { className: 'small' }, `작업 보드 #${card.id} · ${card.stage}. 반영은 PC 앱의 작업 보드에서 합니다.`)) : null);

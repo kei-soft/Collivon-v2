@@ -1,41 +1,10 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Media;
 
 namespace Collivon;
 
 public partial class App : Application
 {
-    internal static void SwitchTheme(Store? settings)
-    {
-        var dark = !Application.Current.Resources.MergedDictionaries.Any(d => d == darkPalette);
-        if (settings != null) settings.Dark = dark;
-        ApplyTheme(dark);
-    }
-
-    private static ResourceDictionary? darkPalette;
-
-    internal static void ApplyTheme(bool dark)
-    {
-        var app = Application.Current;
-#pragma warning disable WPF0001
-        app.ThemeMode = dark ? ThemeMode.Dark : ThemeMode.Light;
-#pragma warning restore WPF0001
-        var dictionaries = app.Resources.MergedDictionaries;
-        if (darkPalette != null) dictionaries.Remove(darkPalette);
-        if (dark)
-        {
-            darkPalette ??= new ResourceDictionary { Source = new Uri("/Collivon;component/Dark.xaml", UriKind.Relative) };
-            dictionaries.Add(darkPalette);
-        }
-        var colors = dark ? ColorCode.Styling.StyleDictionary.DefaultDark : ColorCode.Styling.StyleDictionary.DefaultLight;
-        foreach (var style in colors)
-            if (!string.IsNullOrEmpty(style.Foreground))
-                app.Resources["Code." + style.ScopeName] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#" + style.Foreground.Replace("#", "")));
-        app.Resources["ThemeGlyph"] = dark ? "\uE706" : "\uE708";
-        app.Resources["ThemeAction"] = dark ? "라이트 모드로 전환" : "다크 모드로 전환";
-    }
-
     protected override async void OnStartup(StartupEventArgs e)
     {
         Compatibility.ImportSettings();
@@ -57,7 +26,7 @@ public partial class App : Application
             {
                 ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 using var settings = new Store(Path.Combine(home, "history.db"));
-                ApplyTheme(settings.Dark);
+                Themes.Apply(settings.Theme);
                 if (e.Args is ["--team-practice", ..])
                     await TeamPractice.Run(settings: settings, scenario: e.Args is ["--team-practice", var scenario] ? scenario : "dev");
                 else await AccountRoom.Run(Path.Combine(home, "ThreeAccounts"), settings);

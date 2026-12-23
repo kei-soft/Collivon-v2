@@ -30,14 +30,12 @@ public partial class TeamWindow
     {
         rooms = next;
         RoomList.DataContext = next;
-        RoomSettings.Visibility = next == null ? Visibility.Collapsed : Visibility.Visible;
         ArrangeRooms();
     }
 
     // Pinned rooms come first. Archived rooms stay hidden until asked for, except the open one.
     void ArrangeRooms()
     {
-        if (MessengerSession == null) return;
         var names = Channels.Items.Cast<string>().ToArray();
         bool Archived(string name) => rooms?.Archived.Contains(name) == true;
         var hidden = names.Count(Archived);
@@ -50,6 +48,7 @@ public partial class TeamWindow
         RoomList.ItemsSource = order;
         RoomList.SelectedItem = Channels.SelectedItem;
         arranging = false;
+        CountHidden();
     }
 
     void ToggleArchived(object sender, RoutedEventArgs e) { showArchived = !showArchived; ArrangeRooms(); }
@@ -72,26 +71,36 @@ public partial class TeamWindow
 
     void OpenRoomMenu(object sender, RoutedEventArgs e)
     {
-        var menu = new ContextMenu { PlacementTarget = RoomSettings };
-        FillRoomMenu(menu, activeChannel);
-        menu.IsOpen = menu.Items.Count > 0;
+        RoomOptions.Children.Clear();
+        foreach (var (label, run) in RoomChoices(activeChannel))
+        {
+            var button = new Button { Content = label, Style = (Style)FindResource("MenuRow") };
+            button.Click += (_, _) => { RoomPopup.IsOpen = false; run(); };
+            RoomOptions.Children.Add(button);
+        }
+        RoomPopup.IsOpen = true;
     }
 
     void FillRoomMenu(ContextMenu menu, string? name)
     {
         menu.Items.Clear();
-        if (name == null || rooms == null) return;
-        void Add(string label, string setting, bool on)
+        foreach (var (label, run) in RoomChoices(name))
         {
             var item = new MenuItem { Header = label };
-            item.Click += async (_, _) => await Request("SetRoom", name, setting, on);
+            item.Click += (_, _) => run();
             menu.Items.Add(item);
         }
+    }
+
+    IEnumerable<(string Label, Action Run)> RoomChoices(string? name)
+    {
+        if (name == null || rooms == null) yield break;
+        Action Set(string setting, bool on) => async () => await Request("SetRoom", name, setting, on);
         var pinned = rooms.Pinned.Contains(name);
         var archived = rooms.Archived.Contains(name);
-        Add(pinned ? "고정 해제" : "위에 고정", "pin", !pinned);
-        Add(Muted(name) ? "알림 켜기" : "알림 끄기", "mute", !Muted(name));
-        if (name != "general" && role != "viewer") Add(archived ? "보관 해제 · 모든 멤버" : "방 보관 · 모든 멤버", "archive", !archived);
+        yield return (pinned ? "고정 해제" : "앞에 고정", Set("pin", !pinned));
+        yield return (Muted(name) ? "알림 켜기" : "알림 끄기", Set("mute", !Muted(name)));
+        if (name != "general" && role != "viewer") yield return (archived ? "보관 해제 · 모든 멤버" : "방 보관 · 모든 멤버", Set("archive", !archived));
     }
 
     // Drafts follow the account, so they return after a restart or on another PC.
@@ -201,7 +210,7 @@ public partial class TeamWindow
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         System.Windows.Automation.AutomationProperties.SetName(text, "수정할 내용");
         var save = new Button { Content = "저장", Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 12, 0, 0) };
-        var dialog = new Window { Owner = this, Title = "메시지 수정", Width = 460, SizeToContent = SizeToContent.Height, Background = Background, Foreground = Foreground,
+        var dialog = new Window { Owner = this, Title = "메시지 수정", Width = 460, SizeToContent = SizeToContent.Height, Background = Background, Foreground = Foreground, FontFamily = FontFamily,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new StackPanel { Margin = new Thickness(18), Children = { text, save } } };
         save.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(text.Text)) dialog.DialogResult = true; };
         dialog.Loaded += (_, _) => { text.Focus(); text.CaretIndex = text.Text.Length; };

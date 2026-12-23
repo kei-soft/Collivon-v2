@@ -15,7 +15,7 @@ namespace Collivon;
 
 public partial class MainWindow : Window
 {
-    private readonly Store store;
+    internal readonly Store store;
     private readonly ObservableCollection<Project> projects;
     private readonly Dictionary<Project, ObservableCollection<Session>> histories = [];
     private Session Current => (Session)DataContext;
@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     {
         this.store = store;
         InitializeComponent();
-        App.ApplyTheme(store.Dark);
+        Themes.Apply(store.Theme);
         timer.Tick += (_, _) => UpdateClock();
         SetTray(store.Notifications);
         Closed += (_, _) => { timer.Stop(); tray?.Dispose(); };
@@ -60,7 +60,7 @@ public partial class MainWindow : Window
     {
         state.Text = path == null ? "찾을 수 없음" : "설치됨";
         state.ToolTip = path ?? "CLI 설치와 PATH를 확인하세요.";
-        dot.Fill = path == null ? Brushes.SlateGray : new SolidColorBrush(Color.FromRgb(22, 163, 120));
+        dot.Fill = path == null ? Brushes.SlateGray : (Brush)Application.Current.FindResource("Positive");
     }
 
     private void OpenFolder(object sender, RoutedEventArgs e) => PickFolder();
@@ -166,7 +166,7 @@ public partial class MainWindow : Window
         Subtitle.Text = s.Project.Folder.Length == 0 ? "프로젝트 폴더를 열고 로컬 에이전트와 작업을 시작하세요."
             : $"{s.Project.Name} 프로젝트에서 새 작업을 시작하세요.";
         SendIcon.Text = s.Running ? "\uE71A" : "\uE74A";
-        Send.Background = s.Running ? Brushes.IndianRed : new SolidColorBrush(Color.FromRgb(87, 77, 218));
+        Send.SetResourceReference(Control.StyleProperty, s.Running ? "Halt" : "Accent");
         Send.ToolTip = s.Running ? "실행 중지" : "보내기 (Enter)";
         AutomationProperties.SetName(Send, Send.ToolTip.ToString());
         PromptHint.Text = s.Running ? (s.Agent == "Codex" ? "진행 중인 작업에 추가 지시 보내기…" : "완료 후 이어서 실행할 요청을 작성하세요…") : "에이전트에게 작업을 요청하세요…";
@@ -245,11 +245,7 @@ public partial class MainWindow : Window
         if (Conversation.ScrollableHeight - Conversation.VerticalOffset < 80) Conversation.ScrollToEnd();
     }
 
-    private void ToggleTheme(object sender, RoutedEventArgs e)
-    {
-        try { App.SwitchTheme(store); }
-        catch (Microsoft.Data.Sqlite.SqliteException ex) { Alert(ex.Message); }
-    }
+    private void ToggleTheme(object sender, RoutedEventArgs e) => Themes.Open(ThemeButton, store, Alert);
 
     private void RenderAnswer(object sender, RoutedEventArgs e)
     {

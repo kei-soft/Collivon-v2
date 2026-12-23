@@ -17,7 +17,7 @@ public partial class TeamWindow
     readonly Dictionary<string, Pointer> pointers = [];
     (string Name, int Revision, int Offset)? lastCursor;
 
-    private void ShowAdmin(object sender, RoutedEventArgs e) => new AdminWindow(ConnectionHub) { Owner = this }.ShowDialog();
+    private void ShowAdmin(object sender, RoutedEventArgs e) { CloseMenus(); new AdminWindow(ConnectionHub) { Owner = this }.ShowDialog(); }
 
     private void AddPost(Post post)
     {
@@ -75,8 +75,7 @@ public partial class TeamWindow
             // A deleted message stays only as the head of its replies.
             (!p.Deleted || FindChat.Text.Length == 0 && parents.Contains(p.Id)) &&
             (p.Text.Contains(FindChat.Text, StringComparison.OrdinalIgnoreCase) || p.Author.Contains(FindChat.Text, StringComparison.OrdinalIgnoreCase))).ToArray();
-        if (MessengerSession != null)
-            foreach (var post in visible) post.Mine = IsMine(post);
+        foreach (var post in visible) post.Mine = IsMine(post);
         Chat.ItemsSource = visible;
         Back.Visibility = thread == null ? Visibility.Collapsed : Visibility.Visible;
         if (!keepPosition) ChatScroll.ScrollToEnd();
@@ -85,6 +84,7 @@ public partial class TeamWindow
 
     private void AddChannel(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         var channel = Microsoft.VisualBasic.Interaction.InputBox("이름을 입력하면 팀원이 들어올 수 있는 공개 작업 공간이 만들어집니다.", "새 채널").Trim();
         if (!System.Text.RegularExpressions.Regex.IsMatch(channel, @"\A[\p{L}\p{N}_-]{1,32}\z")) return;
         SelectPublicChannel(channel);
@@ -104,6 +104,7 @@ public partial class TeamWindow
 
     private void Mention(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         if (People.SelectedItem is not Member person) return;
         InsertMention(person.Name, Message.SelectionStart, Message.SelectionLength);
     }
@@ -256,10 +257,7 @@ public partial class TeamWindow
         if (RoomInvite.Tag as string == name) RoomInvite.Visibility = Visibility.Collapsed;
         RoomLabel.Visibility = Visibility.Visible;
         RoomLabel.ToolTip = name == "general" ? "모든 팀원이 참여하는 기본 공개방입니다. 이 방의 메시지만 표시됩니다." : name;
-        var suffix = name.LastIndexOf(" · ", StringComparison.Ordinal);
-        RoomLabel.Text = name.StartsWith("🔒", StringComparison.Ordinal) && suffix > 0
-            ? name[..suffix]
-            : name == "general" ? "전체 대화" : "# " + name;
+        RoomLabel.Text = RoomTitle.Short(name);
         ArrangeRooms();
         RoomList.SelectedItem = Channels.SelectedItem;
         Message.Text = channelDrafts.GetValueOrDefault(name, "");
@@ -326,17 +324,7 @@ public partial class TeamWindow
 
     private async void AnswerAgent(object sender, RoutedEventArgs e)
     {
-        if (job?.Pending is not { } pending) return;
-        var content = new TextBox { Text = pending.Detail, TextWrapping = TextWrapping.Wrap, IsReadOnly = true,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 320 };
-        var input = new TextBox { Visibility = pending.Question ? Visibility.Visible : Visibility.Collapsed, MaxLength = 4000 };
-        var ok = new Button { Content = pending.Question ? "응답" : "한 번 허용", Style = (Style)FindResource("Accent") };
-        var deny = new Button { Content = "거절", Style = (Style)FindResource("Outline") };
-        var panel = new StackPanel { Margin = new Thickness(16), Children = { content, input, deny, ok } };
-        var dialog = new Window { Owner = this, Title = pending.Title, Background=Background,Foreground=Foreground, Width = 620, SizeToContent = SizeToContent.Height,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = panel };
-        ok.Click += (_, _) => { if (!pending.Question || !string.IsNullOrWhiteSpace(input.Text)) dialog.DialogResult = true; };
-        deny.Click += (_, _) => dialog.DialogResult = false;
-        await Request("Answer", pending.Id, dialog.ShowDialog() == true ? input.Text : null);
+        if (job?.Pending is not { } pending || pending.Question && string.IsNullOrWhiteSpace(AskInput.Text)) return;
+        await Request("Answer", pending.Id, AskInput.Text);
     }
 }

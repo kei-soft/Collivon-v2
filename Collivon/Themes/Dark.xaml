@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <SolidColorBrush x:Key="Canvas" Color="#1E2A3A"/>
+    <SolidColorBrush x:Key="Bar" Color="#111A28"/>
+    <SolidColorBrush x:Key="BarInk" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BarMuted" Color="#B4C2D3"/>
+    <SolidColorBrush x:Key="BarHover" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="Surface" Color="#162030"/>
+    <SolidColorBrush x:Key="Ink" Color="#DCE5F0"/>
+    <SolidColorBrush x:Key="Muted" Color="#A3B4C8"/>
+    <SolidColorBrush x:Key="Line" Color="#33445A"/>
+    <SolidColorBrush x:Key="Frame" Color="#64809F"/>
+    <SolidColorBrush x:Key="Track" Color="#4A5F78"/>
+    <SolidColorBrush x:Key="Light" Color="#1E2A3A"/>
+    <SolidColorBrush x:Key="Side" Color="#1A2534"/>
+    <SolidColorBrush x:Key="Tint" Color="#2C4563"/>
+    <SolidColorBrush x:Key="Hover" Color="#26354A"/>
+    <SolidColorBrush x:Key="Press" Color="#33475F"/>
+    <SolidColorBrush x:Key="Bubble" Color="#26354A"/>
+    <SolidColorBrush x:Key="Primary" Color="#8FBCFF"/>
+    <SolidColorBrush x:Key="AccentFill" Color="#8FBCFF"/>
+    <SolidColorBrush x:Key="OnAccent" Color="#162030"/>
+    <SolidColorBrush x:Key="StrongFill" Color="#FFC46B"/>
+    <SolidColorBrush x:Key="OnStrong" Color="#162030"/>
+    <SolidColorBrush x:Key="Ask" Color="#3B3322"/>
+    <SolidColorBrush x:Key="AskInk" Color="#F4E9D4"/>
+    <SolidColorBrush x:Key="Badge" Color="#FFC46B"/>
+    <SolidColorBrush x:Key="OnBadge" Color="#162030"/>
+    <SolidColorBrush x:Key="Warn" Color="#3B3322"/>
+    <SolidColorBrush x:Key="WarnLine" Color="#8A6B35"/>
+    <SolidColorBrush x:Key="Danger" Color="#42262E"/>
+    <SolidColorBrush x:Key="Positive" Color="#73DEB9"/>
+    <SolidColorBrush x:Key="Negative" Color="#FFB0A1"/>
+    <SolidColorBrush x:Key="MentionBlue" Color="#8FBCFF"/>
+    <SolidColorBrush x:Key="Added" Color="#1D4437"/>
+    <SolidColorBrush x:Key="Removed" Color="#4A2B2C"/>
+    <SolidColorBrush x:Key="Balloon" Color="#00FFFFFF"/>
+    <SolidColorBrush x:Key="BalloonMine" Color="#00FFFFFF"/>
+    <SolidColorBrush x:Key="OnMine" Color="#DCE5F0"/>
+    <SolidColorBrush x:Key="NameInk" Color="#8FBCFF"/>
+    <SolidColorBrush x:Key="TalkFill" Color="#162030"/>
+    <FontWeight x:Key="HeadWeight">Bold</FontWeight>
+    <CornerRadius x:Key="Round">3</CornerRadius>
+    <CornerRadius x:Key="CardRound">3</CornerRadius>
+    <CornerRadius x:Key="TabRound">3,3,0,0</CornerRadius>
+    <CornerRadius x:Key="PanelRound">0</CornerRadius>
+    <Thickness x:Key="PanelLine">0</Thickness>
+    <CornerRadius x:Key="BalloonRound">0</CornerRadius>
+    <Thickness x:Key="BalloonPadding">0,2</Thickness>
+    <Thickness x:Key="BalloonGap">0,5</Thickness>
+    <HorizontalAlignment x:Key="MineSide">Left</HorizontalAlignment>
+    <Visibility x:Key="Avatars">Collapsed</Visibility>
+    <FontFamily x:Key="UiFont">pack://application:,,,/Collivon;component/Fonts/#IBM Plex Sans KR, Segoe UI, Malgun Gothic</FontFamily>
+    <FontFamily x:Key="HeadFont">pack://application:,,,/Collivon;component/Fonts/#IBM Plex Sans KR, Segoe UI, Malgun Gothic</FontFamily>
+    <sys:Double x:Key="UiSize">13.5</sys:Double>
+</ResourceDictionary>

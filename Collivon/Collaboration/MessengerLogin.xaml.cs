@@ -26,7 +26,7 @@ internal sealed class Messenger(Store settings, string endpoint, string key)
         }
 
         using var settings = new Store(Path.Combine(home, "history.db"));
-        App.ApplyTheme(settings.Dark);
+        Themes.Apply(settings.Theme);
         var (server, address, key) = await TeamConnection.Host(Path.Combine(home, "ThreeAccounts"), accounts: true);
         try
         {
@@ -119,7 +119,7 @@ public partial class MessengerLogin : Window
         SetMode(First);
     }
 
-    void Theme(object sender, RoutedEventArgs e) => App.SwitchTheme(session.Settings);
+    void Theme(object sender, RoutedEventArgs e) => Themes.Open((FrameworkElement)sender, session.Settings, text => Error.Text = text);
 
     async void Enter(object sender, RoutedEventArgs e)
     {
@@ -164,7 +164,8 @@ public partial class TeamWindow
     void MessengerConnected()
     {
         Title = $"Collivon  ·  {ChatName}";
-        Brand.Text = "Collivon";
+        Me.Content = ChatName;
+        Connection.Visibility = Visibility.Collapsed;
         Connection.Text = ChatName + (role == "admin" ? "  ·  관리자" : role == "viewer" ? "  ·  열람 전용" : "");
         AccountActions.Visibility = Visibility.Visible;
         InviteMember.Visibility = Manage.Visibility;
@@ -172,29 +173,14 @@ public partial class TeamWindow
         if (arranged) return;
         arranged = true;
         DesktopAlerts.IsChecked=MessengerSession!.Settings.Notifications;
-        ((System.Collections.Specialized.INotifyCollectionChanged)Channels.Items).CollectionChanged += (_, _) => ArrangeRooms();
-        ArrangeRooms();
-        RoomList.SelectionChanged += (_, _) => {
-            if (!arranging && RoomList.SelectedItem is string channel) Channels.SelectedItem = channel;
-        };
         Closed += (_, _) => { if (logout) MessengerSession!.Login(Endpoint.Text); };
-        ShowDocuments(false);
         Notice.Text = "공개 채널은 팀 전체가 볼 수 있습니다. 선택한 사람과 대화하려면 방 만들기를 누르세요.";
     }
 
-    void ShowDocuments(bool show)
-    {
-        Workspace.ColumnDefinitions[0].Width = show ? new GridLength(1, GridUnitType.Star) : new GridLength(245);
-        Workspace.ColumnDefinitions[1].Width = show ? new GridLength(355) : new GridLength(1, GridUnitType.Star);
-        DocumentsPanel.Visibility = PeoplePanel.Visibility = ChannelPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        RoomSidebar.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        DocumentsButton.Content = show ? "채팅으로" : "공동 문서";
-    }
-
-    void ToggleDocuments(object sender, RoutedEventArgs e) => ShowDocuments(!DocumentsPanel.IsVisible);
-    void AnotherLogin(object sender, RoutedEventArgs e) => MessengerSession!.Login(Endpoint.Text);
+    void AnotherLogin(object sender, RoutedEventArgs e) { CloseMenus(); MessengerSession!.Login(Endpoint.Text); }
     void Logout(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         logout = true;
         Close();
         logout = false;
@@ -202,6 +188,7 @@ public partial class TeamWindow
 
     async void InviteAccount(object sender, RoutedEventArgs e)
     {
+        CloseMenus();
         InviteMember.IsEnabled = false;
         try
         {

@@ -3,7 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:term="clr-namespace:EasyWindowsTerminalControl;assembly=EasyWindowsTerminalControl"
  Icon="{StaticResource Logo}" Width="925" Height="540" MinWidth="520" MinHeight="280"
- WindowStartupLocation="CenterOwner" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
+ WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource UiFont}" FontSize="13"
  Background="{DynamicResource Light}" Foreground="{DynamicResource Ink}" Closing="CheckClose" Closed="Stop">
  <DockPanel>
     <DockPanel DockPanel.Dock="Top" Margin="16,10">

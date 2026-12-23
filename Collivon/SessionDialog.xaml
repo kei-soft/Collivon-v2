@@ -3,7 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="세션 설정" Icon="{StaticResource Logo}" Width="446" SizeToContent="Height"
  WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
- Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI, Malgun Gothic" FontSize="13">
+ Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource UiFont}" FontSize="13">
  <Border Background="{DynamicResource Surface}" Padding="24,18,24,22">
  <StackPanel>
     <TextBlock x:Name="Provider" FontWeight="Bold" FontSize="20"/>

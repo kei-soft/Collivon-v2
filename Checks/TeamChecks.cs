@@ -174,6 +174,9 @@ internal static class TeamChecks
             second.Code.Text == first.Code.Text && first.cards.Count == 3, "original workspace restored");
         first.Code.Text = "서연의 수정";
         second.Code.Text = "지훈의 수정";
+        await Wait(() => new[] { first, second }.Any(w => (string)w.DocumentsButton.Content == "공동 문서 · 확인 필요"), "conflict on the tab");
+        first.ShowStage("docs");
+        second.ShowStage("docs");
         await Wait(() => first.Conflict.IsVisible || second.Conflict.IsVisible, "conflict UI");
         Expect(first.Code.Text == "서연의 수정" && second.Code.Text == "지훈의 수정", "conflict preserved both drafts");
         var conflict = first.Conflict.IsVisible ? first : second;

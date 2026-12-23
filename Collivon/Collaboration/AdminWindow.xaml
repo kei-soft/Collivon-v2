@@ -1,6 +1,6 @@
 <Window x:Class="Collivon.AdminWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="팀 관리" Width="930" Height="650" MinWidth="720" MinHeight="420"
- WindowStartupLocation="CenterOwner" FontFamily="Segoe UI, Malgun Gothic" Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}">
+ WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource UiFont}" Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}">
  <Border Padding="22" Background="{DynamicResource Surface}">
   <DockPanel>
    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
@@ -22,7 +22,7 @@
        </StackPanel>
        <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,10" Text="관리자 admin    ·    편집자 editor    ·    열람자 viewer    ·    사용 중지 disabled"/>
       </StackPanel>
-      <DataGrid x:Name="Users" IsReadOnly="True" SelectionMode="Single" ColumnWidth="*" AutoGenerateColumns="False">
+      <DataGrid HeadersVisibility="Column" x:Name="Users" IsReadOnly="True" SelectionMode="Single" ColumnWidth="*" AutoGenerateColumns="False">
        <DataGrid.Columns>
         <DataGridTextColumn Header="아이디" Binding="{Binding Name}"/>
         <DataGridTextColumn Header="이름" Binding="{Binding DisplayName}"/>
@@ -92,10 +92,10 @@
     <TabItem Header="사용량 및 비용">
      <DockPanel Margin="10">
       <TextBlock DockPanel.Dock="Top" Margin="0,0,0,12" Text="실행 횟수에는 셸 작업도 포함됩니다. 토큰과 달러 비용은 CLI에서 보고한 수치만 합산합니다." TextWrapping="Wrap"/>
-      <DataGrid x:Name="Usage" IsReadOnly="True" ColumnWidth="*"/>
+      <DataGrid HeadersVisibility="Column" x:Name="Usage" IsReadOnly="True" ColumnWidth="*"/>
      </DockPanel>
     </TabItem>
-    <TabItem Header="감사 기록 (UTC)"><DataGrid x:Name="Events" Margin="10" IsReadOnly="True" ColumnWidth="*"/></TabItem>
+    <TabItem Header="감사 기록 (UTC)"><DataGrid HeadersVisibility="Column" x:Name="Events" Margin="10" IsReadOnly="True" ColumnWidth="*"/></TabItem>
    </TabControl>
   </DockPanel>
  </Border>

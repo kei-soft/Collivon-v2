@@ -59,7 +59,20 @@ internal sealed class Store : IDisposable
         cmd.ExecuteNonQuery();
     }
 
-    public bool Dark { get => Option("dark"); set => SetOption("dark", value); }
+    // Older versions kept only light or dark.
+    public string Theme
+    {
+        get
+        {
+            using var cmd = Command("SELECT value FROM preferences WHERE name='theme'");
+            return cmd.ExecuteScalar() is long i && i >= 0 && i < Themes.All.Length ? Themes.All[i].Key : Option("dark") ? "Dark" : "Work";
+        }
+        set
+        {
+            using var cmd = Command("INSERT OR REPLACE INTO preferences VALUES('theme', @p0)", Array.FindIndex(Themes.All, t => t.Key == value));
+            cmd.ExecuteNonQuery();
+        }
+    }
     internal record TeamView(string Room, string Endpoint, string Nickname, string Channel, string Document);
     public TeamView? LastTeam
     {
