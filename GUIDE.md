@@ -138,7 +138,7 @@ Windows x64에서 Collivon.exe 하나를 실행합니다. 로컬 서버와 런�
 
 ## 개인 AI 작업 화면 실행
 
-1. 설치판과 ZIP에는 Windows x64, .NET 10 Desktop Runtime과 ASP.NET Core 10 Runtime이 필요합니다. 배포 ZIP을 풀고 같은 폴더의 DLL들을 유지한 상태에서 `Collivon.exe --personal`로 실행하세요.
+1. 설치한 폴더에서 `Collivon.exe --personal`로 실행하세요. Windows x64용이며 배포하는 설치 파일에는 .NET이 들어 있습니다.
 2. Codex 또는 Claude Code CLI를 설치하고 해당 CLI에서 먼저 로그인하세요. 왼쪽 아래의 설치 표시는 실행 파일 탐지 결과입니다. 로그인과 사용량 한도는 각 제공자에서 관리합니다. Git 변경 탭에는 Git이 필요합니다.
 3. 신뢰하는 프로젝트 폴더를 열고 에이전트를 선택하세요. 실행할 때 프로젝트 폴더를 첫 번째 인수로 전달할 수도 있습니다.
 4. 제안 카드를 누르거나 직접 요청을 입력한 뒤 Enter를 누르세요. 같은 세션에 다시 입력하면 CLI가 반환한 세션 ID로 대화를 재개합니다. CLI 기록이 삭제된 경우 새 세션에서 시작하세요.
@@ -180,7 +180,7 @@ Windows x64에서 Collivon.exe 하나를 실행합니다. 로컬 서버와 런�
 ## GitHub와 배포
 
 - Git 관리에서 **GitHub · PR 관리**를 선택하세요. GitHub CLI를 설치하고 `gh auth login`으로 먼저 로그인합니다. origin이 없으면 소유자/저장소를 입력해 연결할 수 있습니다. 열린 PR을 조회하고 선택하면 변경 사항과 대상 브랜치가 표시됩니다. PR 생성 전 현재 브랜치를 푸시하세요. 병합은 확인 후 검토한 원본 커밋과 일치할 때만 요청합니다. 실제 저장소의 브랜치 보호 정책이 적용됩니다.
-- Windows x64용 MSI는 Program Files에 설치하고 시작 메뉴에 바로 가기를 만듭니다. 관리자 승인과 .NET 10 Desktop Runtime이 필요합니다. 이 PC에서 팀 서버도 실행하려면 ASP.NET Core 10 Runtime이 추가로 필요합니다. ZIP은 별도 설치 없이 풀어서 사용할 수 있습니다.
+- Windows x64용 MSI는 Program Files에 설치하고 시작 메뉴에 바로 가기를 만듭니다. 관리자 승인이 필요합니다. 배포하는 MSI에는 .NET과 팀 서버가 들어 있습니다. 아래 명령처럼 `--self-contained false`로 직접 게시하면 .NET 10 Desktop Runtime과 ASP.NET Core 10 Runtime이 필요합니다.
 - 운영자가 `COLLIVON_UPDATE_FEED`에 HTTPS release.json 주소를, `COLLIVON_UPDATE_PUBLIC_KEY`에 신뢰하는 RSA 공개 키를 Base64 SubjectPublicKeyInfo 형식으로 설정하면 앱을 시작할 때 자동으로 최신 버전을 확인합니다. 서명된 새 버전의 MSI를 내려받아 해시를 검증하고 사용자 동의 후 앱을 종료할 때 설치를 요청합니다. 기본 배포에는 운영용 키나 외부 업데이트 서버 주소가 들어 있지 않습니다.
 
 ### 릴리스 만들기

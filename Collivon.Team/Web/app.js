@@ -358,7 +358,7 @@ function showLogin(message) {
     submit.disabled = false;
   } }, el('img', { src: '/icon.svg', alt: '' }), el('h1', {}, 'Collivon'), name, password, error, submit,
     el('p', { className: 'small' }, '가입과 비밀번호 변경은 PC 앱에서 할 수 있습니다.'),
-    el('a', { className: 'small', href: 'https://github.com/kei-soft/Collivon-v2', target: '_blank', rel: 'noopener noreferrer' }, '소스 코드')));
+    el('a', { className: 'small', href: 'https://keisoft.kr/collivon/', target: '_blank', rel: 'noopener noreferrer' }, '소스 코드')));
 }
 
 function render() {

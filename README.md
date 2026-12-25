@@ -6,7 +6,7 @@
 
 ![AI가 바꾼 파일을 팀이 검토하는 화면](docs/images/review.png)
 
-**[최신 버전 내려받기](https://github.com/kei-soft/Collivon-v2/releases/latest)** · [사용 안내](GUIDE.md) · [팀 서버 운영](TEAM.md)
+**[소개와 다운로드](https://keisoft.kr/collivon/)** · [사용 안내](GUIDE.md) · [팀 서버 운영](TEAM.md)
 
 ## 할 수 있는 일
 
@@ -35,28 +35,28 @@
 
 필요한 것은 Windows 10 빌드 19041 이상(x64)과 [Docker Desktop](https://www.docker.com/products/docker-desktop/)입니다. .NET은 따로 설치하지 않아도 됩니다.
 
-1. [릴리스](https://github.com/kei-soft/Collivon-v2/releases/latest)에서 `Collivon-2.0.0-win-x64.zip`을 받아 원하는 폴더에 풉니다.
-2. Docker Desktop을 켭니다. 푼 폴더에서 PowerShell을 열고 데이터베이스를 한 번만 준비합니다.
+1. [다운로드 페이지](https://keisoft.kr/collivon/)에서 `Collivon-Setup.msi`를 받아 설치합니다.
+2. Docker Desktop을 켜고, PowerShell에서 데이터베이스를 한 번만 준비합니다.
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\Setup-Postgres.ps1
+   powershell -ExecutionPolicy Bypass -File "$env:ProgramFiles\Collivon\Setup-Postgres.ps1"
    ```
 
-3. `Collivon.exe`를 실행하고 아이디와 비밀번호를 정해 가입합니다. 첫 사용자가 관리자입니다.
+3. 시작 메뉴에서 Collivon을 실행하고 아이디와 비밀번호를 정해 가입합니다. 첫 사용자가 관리자입니다.
 
-실행 파일에 코드 서명이 없어 Windows가 처음에 경고를 띄울 수 있습니다. 받은 파일이 맞는지는 릴리스의 `SHA256SUMS.txt`와 `Get-FileHash` 결과를 비교해 확인하세요.
+설치 파일에 코드 서명이 없어 Windows가 처음에 경고를 띄울 수 있습니다.
 
 ### 기능별로 더 필요한 것
 
 | 쓰려는 기능 | 추가로 필요한 것 |
 | --- | --- |
 | 대화, 공동 문서, 작업 보드 | 없음 |
-| 파일 첨부 | `Setup-MinIO.ps1`을 한 번 실행 |
+| 파일 첨부 | 같은 폴더의 `Setup-MinIO.ps1`을 같은 방법으로 한 번 실행 |
 | 개인 작업 화면 (`Collivon.exe --personal`) | Codex 또는 Claude Code CLI 설치와 로그인. Docker는 필요 없음 |
 | 팀 방의 AI (`@Codex`, `@Claude`) | WSL Ubuntu의 K3s에 설치한 Centaur와 모델 인증. [설정 방법](TEAM.md#centaur) |
 | 여러 PC, 휴대폰 접속 | 독립 팀 서버. [설정 방법](TEAM.md#독립-서버와-계정), [휴대폰](TEAM.md#휴대폰에서-이어서-하기) |
 
-독립 팀 서버는 릴리스의 `Collivon-Team-Server-2.0.0.zip`에 있습니다. 실행하려면 ASP.NET Core 10 Runtime과 PostgreSQL이 필요합니다.
+독립 팀 서버는 다운로드 페이지의 `Collivon-Team-Server.zip`에 있습니다. 실행하려면 ASP.NET Core 10 Runtime과 PostgreSQL이 필요합니다.
 
 ## 알아 둘 점
 

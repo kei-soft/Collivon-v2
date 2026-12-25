@@ -122,7 +122,7 @@ public partial class MessengerLogin : Window
 
     void OpenSource(object sender, RoutedEventArgs e)
     {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/kei-soft/Collivon-v2") { UseShellExecute = true })?.Dispose(); }
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://keisoft.kr/collivon/") { UseShellExecute = true })?.Dispose(); }
         catch (System.ComponentModel.Win32Exception ex) { Error.Text = ex.Message; }
     }
 
