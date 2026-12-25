@@ -75,6 +75,7 @@ public partial class MessengerLogin : Window
     {
         this.session = session;
         InitializeComponent();
+        Source.Content = $"버전 {typeof(App).Assembly.GetName().Version!.ToString(3)}  ·  소스 코드";
         if (address != session.Endpoint)
         {
             Remote.IsChecked = true;
@@ -117,6 +118,12 @@ public partial class MessengerLogin : Window
         Pass.Clear();
         Invite.Clear();
         SetMode(First);
+    }
+
+    void OpenSource(object sender, RoutedEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/kei-soft/Collivon-v2") { UseShellExecute = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception ex) { Error.Text = ex.Message; }
     }
 
     void Theme(object sender, RoutedEventArgs e) => Themes.Open((FrameworkElement)sender, session.Settings, text => Error.Text = text);

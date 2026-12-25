@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.19.0</Version>
+    <Version>2.0.0</Version>
     <AssemblyName>Collivon</AssemblyName>
     <RootNamespace>Collivon</RootNamespace>
     <Product>Collivon</Product>
@@ -29,7 +29,7 @@
     <PackageReference Include="ColorCode.Core" Version="2.0.15" />
     <Resource Include="Fonts/*.ttf" />
     <InternalsVisibleTo Include="Checks" />
-    <None Include="../README.md;../TEAM.md;../LICENSE;../NOTICE;../THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../README.md;../GUIDE.md;../TEAM.md;../LICENSE;../NOTICE;../THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(PracticeServer)' != ''">
     <Content Include="$(PracticeServer)" Link="Server/Collivon.Team.exe" CopyToPublishDirectory="Always" ExcludeFromSingleFile="false" />

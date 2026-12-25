@@ -6,6 +6,8 @@ terms of the GNU Affero General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed WITHOUT ANY WARRANTY. See LICENSE.
 
+Source code: https://github.com/kei-soft/Collivon-v2
+
 Collivon is a modified version of Atrium, ported to .NET, WPF and ASP.NET Core
 and changed since then. It is not affiliated with or endorsed by the Atrium
 project.

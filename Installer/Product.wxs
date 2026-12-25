@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="Collivon" Manufacturer="Collivon" Version="1.19.0" Scope="perMachine"
+  <Package Name="Collivon" Manufacturer="Collivon" Version="2.0.0" Scope="perMachine"
            UpgradeCode="6892283C-0E53-45A9-B7F5-F408A4F0D120">
     <MajorUpgrade DowngradeErrorMessage="A newer version of Collivon is installed."/>
     <MediaTemplate EmbedCab="yes"/>

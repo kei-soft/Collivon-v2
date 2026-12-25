@@ -33,6 +33,7 @@
       <TextBox x:Name="Address" Visibility="Collapsed" Margin="0,6,0,0" ToolTip="https://team.example.com:7443" AutomationProperties.Name="팀 서버 주소"/>
      </StackPanel>
     </Border>
+    <Button x:Name="Source" Click="OpenSource" Style="{StaticResource Flat}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0" ToolTip="https://github.com/kei-soft/Collivon-v2"/>
    </StackPanel>
   </ScrollViewer>
   <Button Style="{StaticResource Outline}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" ToolTip="테마 선택" Click="Theme" AutomationProperties.Name="테마 선택">
